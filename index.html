@@ -50,6 +50,10 @@ table.tight{font-size:12px}table.tight td,table.tight th{padding:6px 3px}
 svg{display:block;width:100%;height:auto}
 .note{font-size:11px;color:var(--sub);margin-top:16px}
 .empty{font-size:13px;color:var(--sub);padding:6px 2px}
+.nst{display:inline-block;font-size:11px;font-weight:700;border-radius:9px;padding:1px 6px}
+.hz li{list-style:none;padding:6px 0;border-bottom:1px solid #eeece6;font-size:13px}.hz{margin:0;padding:0}.hz b{display:inline-block;min-width:3.6em;color:var(--acc)}
+textarea.cp{width:100%;min-height:88px;font:inherit;font-size:12px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+button.cpb{margin-top:6px;border:1px solid #c9c6bb;background:#fff;border-radius:8px;padding:5px 12px;font:inherit;font-size:12px}
 </style>
 </head>
 <body>
@@ -58,6 +62,7 @@ svg{display:block;width:100%;height:auto}
   <nav id="nav">
     <button data-t="mkt" class="on">地合い</button>
     <button data-t="theme">テーマ</button>
+    <button data-t="narr">物語</button>
     <button data-t="sec">業種</button>
     <button data-t="swing">スイング候補</button>
     <button data-t="lead">リーダー</button>
@@ -66,6 +71,7 @@ svg{display:block;width:100%;height:auto}
 <main>
 <section id="mkt" class="on"></section>
 <section id="theme"></section>
+<section id="narr"></section>
 <section id="sec"></section>
 <section id="swing"></section>
 <section id="lead"></section>
@@ -295,9 +301,45 @@ function renderLead(){
   ${L.map(r=>`<tr><td>${nm(r.t)}<div class="mut" style="font-size:11px">${sub(r.t)}</div></td><td>${r.rs}</td><td>${Y(r.close)}</td><td>${P(r.from_high)}</td><td>${r.dv50}</td></tr>`).join('')}
   </table></div></div>`;
 }
+const NST={'過熱':['#fbe3cf','#9a4a0c'],'浸透':['#d7efdf','#1d6b3c'],'芽生え':['#e8f4dc','#4b7a1f'],'疑い':['#f6ecc9','#7a5b0b'],'休眠':['#ecebe7','#5a5850'],'崩壊':['#f7d9d6','#9b2c22']};
+const NORD={'過熱':0,'浸透':1,'芽生え':2,'疑い':3,'休眠':4,'崩壊':5};
+const HZ=[['1D','今日'],['1W','1週'],['1M','1か月'],['1Q','四半期'],['1Y','1年'],['3Y','3年']];
+const nbadge=(s,since)=>s?`<span class="nst" style="background:${NST[s][0]};color:${NST[s][1]}">${s}</span>${since?`<br><span class="mut" style="font-size:10px">${since.slice(5).replace('-','/')}〜</span>`:''}`:'—';
+const hc=v=>{if(v==null)return '<td class="mut">—</td>';const a=Math.min(Math.abs(v)/.25,1)*.55;return `<td style="background:${v>0?`rgba(35,130,77,${a.toFixed(2)})`:`rgba(196,61,48,${a.toFixed(2)})`}">${P(v)}</td>`};
+function renderNarr(){
+  const N=D.narrative;
+  if(!N){$('#narr').innerHTML='<div class="card"><div class="empty">物語のデータはまだありません（次の更新で表示）。</div></div>';return;}
+  const st=N.study||{}, f=k=>st[k]?`${P(st[k][0])}／${R(st[k][1])}`:'—';
+  const rows=[...N.narratives].sort((a,b)=>(NORD[a.stage]-NORD[b.stage])||((b.rel['1Q']??-9)-(a.rel['1Q']??-9)));
+  const L=N.leaders||{};
+  const lag=N.build_session&&N.session<N.build_session?`<div class="bar off">物語のデータは${N.session}時点（当日分の取得待ち）。</div>`:'';
+  const log=[...(N.log||[])].reverse().slice(0,30);
+  const res=(e,h)=>{const v=(e.after||{})[h];if(v==null)return '<td class="mut">待ち</td>';const m=e.expect?(v*e.expect>0?' <b class="up">○</b>':' <b class="dn">×</b>'):'';return `<td>${P(v)}${m}</td>`};
+  const judged=(N.log||[]).filter(e=>e.expect&&(e.after||{})['63']!=null), ok=judged.filter(e=>e.after['63']*e.expect>0).length;
+  $('#narr').innerHTML=`${lag}
+  <div class="card"><h2>時間軸ごとの主役と不振<span>${N.session} 引け・TOPIX比</span></h2>
+    <details class="x"><summary>読み方</summary><div>物語ごとの構成銘柄を等ウェイトで束ね、TOPIX連動ETF（1306）に対する相対騰落率で並べた主役と不振。今日・1週・1か月・四半期・1年・3年の6つの時間軸で、毎日同じ物差しを当てる（ニュースで書き換えない）。業種はTOPIX-17業種ETFの相対騰落率。売買の推奨ではありません。</div></details>
+    <div>${(N.indices||[]).map(i=>`<span class="chip">${esc(i.name)} <span class="${cls(i.abs['1D'])}">${P(i.abs['1D'])}</span>／1か月 <span class="${cls(i.abs['1M'])}">${P(i.abs['1M'])}</span></span>`).join('')}</div>
+    <ul class="hz">${HZ.filter(([h])=>L[h]&&L[h].top.length).map(([h,l])=>`<li><b>${l}</b>主役：${L[h].top.map(esc).join('・')}<br><span class="mut">不振：${L[h].bottom.map(esc).join('・')}｜業種上位：${(L[h].sec_top||[]).map(esc).join('・')}／下位：${(L[h].sec_bottom||[]).map(esc).join('・')}</span></li>`).join('')}</ul></div>
+  <div class="card"><h2>物語のステージ（台帳）<span>浸透・過熱 ${rows.filter(n=>n.stage==='浸透'||n.stage==='過熱').length}／${rows.length}本</span></h2>
+    <details class="x"><summary>読み方</summary><div>数字はTOPIXに対する相対騰落率。ステージは値動きだけで決め、新しい段階が3営業日続いたときだけ切り替える。芽生え＝1年では負けていたが3か月で相対的に上向き・50日線上。浸透＝上向きの200日線の上で6か月・1年とも相対で勝っている。過熱＝200日線からの上離れが自分の年間の値動きの幅を超えた。疑い＝1年では勝っているのに50日線を割り、1か月で相対的に負けている。崩壊＝下向きの200日線の下で6か月相対的に負けている。休眠＝それ以外。<br>2016〜2026年の検証（日本株、63営業日後の相対騰落率の中央値／上回った割合）：過熱 ${f('過熱')}、浸透 ${f('浸透')}、芽生え ${f('芽生え')}、疑い ${f('疑い')}、休眠 ${f('休眠')}、崩壊 ${f('崩壊')}（全日 ${f('全日')}）。日本株では浸透の差がいちばんはっきりし、崩壊は米国ほど負けやすくない。物語の中だけで比べると差は小さく、ステージは目線を固定するための分類で、売買のタイミングではない。構成銘柄は今日の選定（のちに消えた銘柄は含まない）。</div></details>
+    <div class="wrap"><table class="tight"><tr><th>物語</th><th style="text-align:center">ステージ</th>${HZ.map(([,l])=>`<th>${l}</th>`).join('')}</tr>
+    ${rows.map(n=>`<tr><td>${esc(n.name)}</td><td style="text-align:center">${nbadge(n.stage,n.since)}</td>${HZ.map(([h])=>hc(n.rel[h])).join('')}</tr>`).join('')}</table></div></div>
+  <div class="card"><h2>セクター・ローテーション（時間軸別）<span>TOPIX-17・1か月順</span></h2>
+    <details class="x"><summary>読み方</summary><div>業種ETFのTOPIXに対する相対騰落率。短い時間軸だけ強い業種は一時的な避難先、四半期・1年でも強い業種は流れの本流、と見分ける。売買の推奨ではありません。</div></details>
+    <div class="wrap"><table class="tight"><tr><th>業種</th>${HZ.map(([,l])=>`<th>${l}</th>`).join('')}</tr>
+    ${[...(N.sectors||[])].sort((a,b)=>(b.rel['1M']??-9)-(a.rel['1M']??-9)).map(s=>`<tr><td>${esc(s.name)}</td>${HZ.map(([h])=>hc(s.rel[h])).join('')}</tr>`).join('')}</table></div></div>
+  <div class="card"><h2>ステージ変化の記録<span>${(N.log||[]).length}件（${(N.started||'').slice(5).replace('-','/')}〜）</span></h2>
+    <details class="x"><summary>読み方</summary><div>その日に表示したステージの変化を、あとから書き換えずに残す記録（外れも消さない）。21日後・63日後のTOPIX比の騰落率を自動で書き込む。○×は検証で裏付けのある向き（浸透・過熱→上回る、崩壊→下回る）だけに付ける。</div></details>
+    ${log.length?`<div class="wrap"><table class="tight"><tr><th>日付</th><th style="text-align:left">物語</th><th style="text-align:center">変化</th><th>21日後</th><th>63日後</th></tr>${log.map(e=>`<tr><td>${e.session.slice(5).replace('-','/')}</td><td style="text-align:left;white-space:normal">${esc(e.name)}</td><td style="text-align:center">${nbadge(e.from)}→${nbadge(e.to)}</td>${res(e,'21')}${res(e,'63')}</tr>`).join('')}</table></div>`:'<div class="empty">記録はこれから。ステージが変わった日に自動で追加されます。</div>'}
+    ${judged.length?`<div class="m mut" style="font-size:12px">答え合わせ（63日後）：${ok}／${judged.length}件が想定どおり。</div>`:''}
+    <div class="sec">note無料部分用<small>ステージが変わったことだけ</small></div>
+    <textarea class="cp" id="nvt" readonly>${esc(N.note_text||'')}</textarea>
+    <button class="cpb" onclick="const t=$('#nvt');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')};this.textContent='コピーしました'">コピー</button></div>`;
+}
 fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
   D=d;$('#asof').textContent=d.session+' 引け';
-  renderMkt();renderTheme();renderSec();renderSwing();renderLead();
+  renderMkt();renderTheme();try{renderNarr()}catch(e){$('#narr').innerHTML='<div class="card"><div class="empty">物語の表示に失敗しました。</div></div>'}renderSec();renderSwing();renderLead();
   let t=location.hash.slice(1);
   try{t=t||localStorage.getItem('jpTab')}catch(e){}
   if(t)document.querySelector(`#nav button[data-t="${t}"]`)?.click();

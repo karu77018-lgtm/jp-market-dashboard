@@ -534,6 +534,13 @@ def main():
     out["names"] = {t: {"name": unicodedata.normalize("NFKC", str(uni.at[t, "name"])), "s33": uni.at[t, "s33"], "m": uni.at[t, "market"]} for t in shown}
     out["params"] = {"min_price": MIN_PRICE, "min_dv": MIN_DV, "sect_min_dv": SECT_MIN_DV}
 
+    # ---------------- narrative ledger (price-only stages, six horizons; display only, never blocks the build)
+    try:
+        import narrative
+        out["narrative"] = narrative.compute(ROOT, out["session"])
+    except Exception as exc:
+        print("narrative skipped:", repr(exc))
+
     site = ROOT
 
     def clean(x):
