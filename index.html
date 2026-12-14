@@ -6,245 +6,282 @@
 <meta name="robots" content="noindex,nofollow">
 <title>JP Market</title>
 <style>
-:root{--bg:#f4f3ef;--card:#fbfaf7;--line:#e3e1db;--ink:#1c1b19;--sub:#6f6c62;--up:#23824d;--dn:#b5523f;--warn:#8a7b3c;--acc:#3774d3}
+:root{--paper:#ebe9e3;--card:#f7f6f2;--inset:#efede7;--line:#dedbd2;--line2:#cfcbc0;--ink:#1c1b19;--ink2:#46443d;--sub:#6b685e;--acc:#2659ab;--tab:#3774d3;--up:#17703f;--dn:#b3362c;--warn:#8a5a12;
+  --upbg:#e1efe5;--dnbg:#f5e1dc;--warnbg:#f4ead3}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-text-size-adjust:100%}
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 12px 0}
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.top h1{font-size:17px;margin:0;letter-spacing:.02em}
-.top small{color:var(--sub);font-size:12px}
-nav{display:flex;gap:4px;overflow-x:auto;margin-top:8px}
-nav button{flex:0 0 auto;border:0;background:none;padding:8px 12px;font:inherit;font-weight:700;color:var(--sub);border-bottom:3px solid transparent}
-nav button.on{color:var(--ink);border-bottom-color:var(--up)}
-main{max-width:760px;margin:0 auto;padding:10px 10px 40px}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Helvetica Neue","Noto Sans JP",sans-serif;-webkit-text-size-adjust:100%;font-feature-settings:"palt" 1}
+a{color:var(--acc)}
+header{max-width:760px;margin:0 auto;padding:16px 14px 4px}
+header h1{font-size:21px;font-weight:800;margin:0;letter-spacing:.01em}
+header .meta{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--sub);margin-top:2px}
+header .meta a{font-weight:700;text-decoration:none}
+nav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+nav .in{max-width:760px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 14px;scrollbar-width:none}
+nav .in::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;background:#e3e1da;color:#5a5850;border:1px solid #d6d3ca;border-radius:18px;padding:8px 15px;font:inherit;font-size:13px;font-weight:700;line-height:1.2;cursor:pointer}
+nav button.on{background:var(--tab);color:#fff;border-color:var(--tab)}
+main{max-width:760px;margin:0 auto;padding:6px 12px 40px}
 section{display:none}section.on{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
-.card h2{font-size:15px;margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.card h2 span{font-size:12px;color:var(--sub);font-weight:600}
-details.x{margin:4px 0 8px}details.x summary{font-size:12px;color:var(--sub);cursor:pointer}
-details.x div{font-size:12px;color:#4d4a40;margin-top:4px}
-.bar{border-radius:9px;padding:9px 11px;font-size:13px;margin:4px 0}
-.bar.on{background:#e3f1e8;color:#17603a}.bar.off{background:#f6e3de;color:#8d3626}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-.kpi{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
-.kpi b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
-.kpi span{font-size:11px;color:var(--sub)}
-.kpi i{font-style:normal;font-size:12px}
+.hsec{font-size:18px;font-weight:800;margin:18px 2px 2px}
+.hsec+.hnote{font-size:12px;color:var(--sub);margin:0 2px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
+.card h2{font-size:16px;font-weight:800;margin:0 0 8px;display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;line-height:1.35}
+.card h2 .rt{margin-left:auto;font-size:12px;color:var(--sub);font-weight:600}
+.pill{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--line2);background:#fff;color:var(--ink2);border-radius:999px;padding:2px 10px;line-height:1.5}
+.pill.up{background:var(--upbg);border-color:#bcd9c5;color:var(--up)}.pill.dn{background:var(--dnbg);border-color:#e3bfb7;color:var(--dn)}.pill.w{background:var(--warnbg);border-color:#e2cf9f;color:var(--warn)}
+details.x{margin:2px 0 8px}details.x>summary{font-size:12px;color:var(--sub);cursor:pointer;list-style:none}
+details.x>summary::before{content:"▸ ";}details.x[open]>summary::before{content:"▾ "}
+details.x>summary::-webkit-details-marker{display:none}
+details.x>div{font-size:12.5px;color:var(--ink2);margin-top:6px;line-height:1.65}
+details.more>summary{font-size:12.5px;color:var(--acc);cursor:pointer;margin-top:6px;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+.inset{background:var(--inset);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.65;color:var(--ink2);margin:8px 0}
+.inset b{color:var(--ink)}
+.hero{display:flex;align-items:flex-end;gap:12px}
+.hero .big{font-size:40px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.hero .big small{font-size:16px;color:var(--sub);font-weight:700;margin-left:2px}
+.hero .lab{font-size:13px;color:var(--sub);font-weight:700;padding-bottom:4px}
+.gauge{position:relative;height:10px;border-radius:5px;margin:12px 0 4px;background:linear-gradient(90deg,#c0483b 0%,#d28a4b 20%,#c9b45a 40%,#7fae6b 60%,#2f8a55 100%)}
+.gauge i{position:absolute;top:-4px;width:4px;height:18px;background:var(--ink);border-radius:2px;transform:translateX(-2px)}
+.gscale{display:flex;justify-content:space-between;font-size:11px;color:var(--sub)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.k{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.k .t{font-size:11px;color:var(--sub);font-weight:700;line-height:1.35}
+.k .v{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.3}
+.k .n{font-size:11px;color:var(--sub);line-height:1.35}
+dl.hz{display:grid;grid-template-columns:3.2em 1fr;gap:8px 10px;margin:8px 0 0;font-size:13.5px;line-height:1.6}
+dl.hz dt{color:var(--acc);font-weight:800}dl.hz dd{margin:0}
 .up{color:var(--up)}.dn{color:var(--dn)}.mut{color:var(--sub)}
-table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
-th{font-size:11px;color:var(--sub);font-weight:600;text-align:right;padding:4px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:6px 4px;border-bottom:1px solid #eeece6;text-align:right;white-space:nowrap}
-th:first-child,td:first-child{text-align:left;white-space:normal;min-width:6.5em}
-table.tight{font-size:12px}table.tight td,table.tight th{padding:6px 3px}
-.wrap{overflow-x:auto}
-.st{font-size:11px;border-radius:5px;padding:1px 6px;color:#fff;margin-left:4px}
-.st.ok{background:var(--up)}.st.hot{background:var(--dn)}.st.watch{background:var(--warn)}
-.row{border:1px solid var(--line);border-left:4px solid var(--up);border-radius:10px;padding:9px 10px;margin:7px 0;background:#fff}
-.row.wait{border-left-color:#c9c5b8}.row.late{border-left-color:#7aa37d}.row.w{border-left-color:var(--warn)}
-.row .h{display:flex;justify-content:space-between;gap:6px;font-weight:700}
-.row .m{font-size:12px;color:#4d4a40;margin-top:3px;overflow-wrap:anywhere}
-.chip{display:inline-block;font-size:11px;border-radius:999px;padding:1px 8px;background:#e6e4dd;margin:3px 4px 0 0}
-.chip.g{background:#e3f1e8;color:#17603a}.chip.r{background:#f6e3de;color:#8d3626}
-.sec{font-weight:800;font-size:13px;margin:14px 0 4px}
-.sec small{font-weight:600;color:var(--sub);margin-left:6px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th{font-size:11px;color:var(--sub);font-weight:700;text-align:right;padding:5px 4px;border-bottom:1px solid var(--line2);white-space:nowrap;vertical-align:bottom}
+td{padding:8px 4px;border-bottom:1px solid #e9e6de;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td:first-child{white-space:normal;font-weight:700}
+td .s{display:block;font-size:11px;color:var(--sub);font-weight:500;line-height:1.35}
+tr:last-child td{border-bottom:0}
+.wrap{overflow-x:auto;margin:0 -16px;padding:0 16px}
+.wrap.stk td:first-child,.wrap.stk th:first-child{position:sticky;left:0;background:var(--card);z-index:1;min-width:7.5em;max-width:9.5em}
+.hm td{padding:7px 5px;font-size:12px}
+.sub{font-size:13px;font-weight:800;margin:14px 0 4px;color:var(--ink)}
+.sub small{font-weight:600;color:var(--sub);margin-left:6px;font-size:11.5px}
 svg{display:block;width:100%;height:auto}
-.note{font-size:11px;color:var(--sub);margin-top:16px}
-.empty{font-size:13px;color:var(--sub);padding:6px 2px}
-.nst{display:inline-block;font-size:11px;font-weight:700;border-radius:9px;padding:1px 6px}
-.hz li{list-style:none;padding:6px 0;border-bottom:1px solid #eeece6;font-size:13px}.hz{margin:0;padding:0}.hz b{display:inline-block;min-width:3.6em;color:var(--acc)}
-textarea.cp{width:100%;min-height:88px;font:inherit;font-size:12px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff}
-button.cpb{margin-top:6px;border:1px solid #c9c6bb;background:#fff;border-radius:8px;padding:5px 12px;font:inherit;font-size:12px}
+.ax{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-top:2px}
+.lg{display:flex;gap:12px;font-size:11px;color:var(--sub);margin-top:4px;flex-wrap:wrap}
+.lg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:4px;vertical-align:3px}
+.item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+.item .h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:800;font-size:14.5px}
+.item .h .r{margin-left:auto;font-variant-numeric:tabular-nums}
+.item .m{font-size:12.5px;color:var(--ink2);margin-top:4px;overflow-wrap:anywhere;line-height:1.6}
+.stats{display:flex;gap:14px;font-size:12px;color:var(--sub);margin-top:4px;flex-wrap:wrap}
+.stats b{color:var(--ink);font-size:13px;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;background:#ecebe6;color:#55534b;margin:4px 4px 0 0}
+.chip.g{background:var(--upbg);color:var(--up)}.chip.r{background:var(--dnbg);color:var(--dn)}
+.nst{display:inline-block;font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 7px;white-space:nowrap}
+.empty{font-size:13px;color:var(--sub);padding:4px 0}
+.foot{font-size:11.5px;color:var(--sub);margin:18px 2px}
+textarea.cp{width:100%;min-height:96px;font:inherit;font-size:12px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+button.cpb{margin-top:6px;border:1px solid var(--line2);background:#fff;border-radius:8px;padding:6px 14px;font:inherit;font-size:12.5px;font-weight:700}
 </style>
 </head>
 <body>
 <header>
-  <div class="top"><h1>JP Market</h1><small><a href="post.html" style="color:var(--acc);font-weight:700;text-decoration:none;margin-right:10px">投稿用カード ›</a><span id="asof">読み込み中…</span></small></div>
-  <nav id="nav">
-    <button data-t="mkt" class="on">地合い</button>
-    <button data-t="theme">テーマ</button>
-    <button data-t="narr">物語</button>
-    <button data-t="sec">業種</button>
-    <button data-t="swing">スイング候補</button>
-    <button data-t="lead">リーダー</button>
-  </nav>
+  <h1>JP Market</h1>
+  <div class="meta"><span id="asof">読み込み中…</span><a href="post.html">投稿用カード ›</a></div>
 </header>
+<nav><div class="in" id="nav">
+  <button data-t="mkt" class="on">地合い</button>
+  <button data-t="sec">業種</button>
+  <button data-t="theme">テーマ</button>
+  <button data-t="narr">物語</button>
+  <button data-t="lead">リーダー</button>
+  <button data-t="swing">スイング（参考）</button>
+</div></nav>
 <main>
 <section id="mkt" class="on"></section>
+<section id="sec"></section>
 <section id="theme"></section>
 <section id="narr"></section>
-<section id="sec"></section>
-<section id="swing"></section>
 <section id="lead"></section>
-<p class="note">自分用の分析メモ。売買の推奨ではありません。データは日足（引け後更新）。</p>
+<section id="swing"></section>
+<p class="foot">自分用の分析メモ。売買の推奨ではありません。データは日足（引け後更新）。過去検証は現在上場している銘柄だけで計算しています。</p>
 </main>
 <script>
 const $=s=>document.querySelector(s);
-const P=(v,d=1)=>v==null?'—':((v>0?'+':'')+(v*100).toFixed(d)+'%');
+const P=(v,d=1)=>v==null?'—':((v>0?'+':v<0?'−':'')+Math.abs(v*100).toFixed(d)+'%');
 const R=(v,d=0)=>v==null?'—':(v*100).toFixed(d)+'%';
 const Y=v=>v==null?'—':Number(v).toLocaleString('ja-JP',{maximumFractionDigits:v<1000?1:0});
 const cls=v=>v==null?'':(v>0?'up':v<0?'dn':'');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md=s=>s?`${+s.slice(5,7)}/${+s.slice(8,10)}`:'';
+const fold=(t,body)=>`<details class="x"><summary>${t||'説明'}</summary><div>${body}</div></details>`;
+const RN={'TOPIX連動ETF(1306)':'TOPIX（1306）','グロース250ETF(2516)':'グロース250','日経レバETF(1570)':'日経レバ（1570）'};
 let D;
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
   try{localStorage.setItem('jpTab',b.dataset.t)}catch(e){}
+  window.scrollTo(0,0);
 });
-const nm=t=>{const n=D.names[t];return `<b>${esc(t.replace('.T',''))}</b> ${esc(n?n.name:'')}`};
+const nm=t=>{const n=D.names[t];return `${esc(t.replace('.T',''))} ${esc(n?n.name:'')}`};
 const sub=t=>{const n=D.names[t];return n?`${esc(n.s33)}・${{P:'プライム',S:'スタンダード',G:'グロース'}[n.m]||''}`:''};
+const badge=s=>s?`<span class="pill ${{合格:'up',過熱:'dn',監視:'w'}[s]||''}">${s}</span>`:'';
+const mv=s=>{const d=s.rank_then-s.rank;return d>0?`<span class="up">▲${d}</span>`:d<0?`<span class="dn">▼${-d}</span>`:''};
 
-function spark(arr,{h=60,color='#23824d',fmt=v=>v,ref=null}={}){
-  const v=arr.filter(x=>x!=null);if(v.length<2)return '';
-  const w=300,lo=Math.min(...v,ref??Infinity),hi=Math.max(...v,ref??-Infinity),sp=(hi-lo)||1;
-  const pts=arr.map((x,i)=>x==null?null:[i/(arr.length-1)*w,h-4-(x-lo)/sp*(h-8)]).filter(Boolean);
-  const r=ref==null?'':`<line x1="0" x2="${w}" y1="${h-4-(ref-lo)/sp*(h-8)}" y2="${h-4-(ref-lo)/sp*(h-8)}" stroke="#c9c5b8" stroke-dasharray="3 3"/>`;
-  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${r}<polyline fill="none" stroke="${color}" stroke-width="2" points="${pts.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ')}"/></svg>
-  <div style="display:flex;justify-content:space-between;font-size:11px;color:#6f6c62"><span>${fmt(v[0])}</span><span>120日</span><span>${fmt(v[v.length-1])}</span></div>`;
-}
-
-function line(series,{h=120,colors=['#1c1b19','#3774d3','#8a7b3c'],ref=null,refLabel='',fmt=v=>v,dates=null,shade=null}={}){
-  const all=series.flat().filter(x=>x!=null).concat(ref==null?[]:[ref]);if(all.length<2)return '';
-  const w=300,lo=Math.min(...all),hi=Math.max(...all),sp=(hi-lo)||1,n=series[0].length;
-  const X=i=>i/(n-1)*w,Yv=x=>h-4-(x-lo)/sp*(h-8);
+// 折れ線（左右に余白・右端に最新値）
+function chart(series,o={}){
+  const W=340,H=o.h||130,L=2,Rt=40,T=6,B=4;
+  const all=series.flatMap(s=>s.v).filter(x=>x!=null).concat((o.refs||[]).map(r=>r.y));if(all.length<2)return '';
+  let lo=Math.min(...all),hi=Math.max(...all);if(o.lo!=null)lo=Math.min(lo,o.lo);const pd=(hi-lo)*.06||1;lo-=pd;hi+=pd;
+  const n=series[0].v.length,X=i=>L+(W-L-Rt)*i/(n-1),Yv=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
   let g='';
-  if(shade)shade.forEach((on,i)=>{if(on)g+=`<rect x="${(X(i)-w/(n-1)/2).toFixed(1)}" y="0" width="${(w/(n-1)+.4).toFixed(1)}" height="${h}" fill="#f6e3de"/>`});
-  if(ref!=null)g+=`<line x1="0" x2="${w}" y1="${Yv(ref).toFixed(1)}" y2="${Yv(ref).toFixed(1)}" stroke="#b5523f" stroke-dasharray="4 3"/>`;
-  series.forEach((arr,k)=>{const pts=arr.map((x,i)=>x==null?null:`${X(i).toFixed(1)},${Yv(x).toFixed(1)}`).filter(Boolean).join(' ');
-    g+=`<polyline fill="none" stroke="${colors[k]}" stroke-width="${k?1.4:2}" points="${pts}"/>`});
-  const d=dates||[];
-  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${g}</svg>
-  <div style="display:flex;justify-content:space-between;font-size:11px;color:#6f6c62"><span>${d[0]||''}</span><span>${refLabel}</span><span>${fmt(series[0][n-1])}</span></div>`;
+  if(o.shade){const bw=(W-L-Rt)/(n-1);o.shade.forEach((s,i)=>{if(s)g+=`<rect x="${(X(i)-bw/2).toFixed(1)}" y="${T}" width="${Math.max(bw,1.6).toFixed(1)}" height="${H-T-B}" fill="#f2d8d2"/>`});}
+  (o.refs||[]).forEach(r=>{const y=Yv(r.y).toFixed(1);g+=`<line x1="${L}" x2="${W-Rt}" y1="${y}" y2="${y}" stroke="${r.c||'#b7b2a6'}" stroke-dasharray="3 3"/><text x="${W-Rt+4}" y="${+y+3}" font-size="9.5" fill="${r.c||'#8d897d'}">${r.l}</text>`});
+  series.forEach(s=>{const pts=s.v.map((v,i)=>v==null?null:`${X(i).toFixed(1)},${Yv(v).toFixed(1)}`).filter(Boolean).join(' ');g+=`<polyline points="${pts}" fill="none" stroke="${s.c||'#1c1b19'}" stroke-width="${s.w||1.7}" stroke-linejoin="round"/>`});
+  const last=series[0].v[n-1];if(o.fmt&&last!=null)g+=`<text x="${W-Rt+4}" y="${(Yv(last)+3.5).toFixed(1)}" font-size="10.5" font-weight="700" fill="#1c1b19">${o.fmt(last)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>${o.dates?`<div class="ax" style="padding-right:${(Rt/W*100).toFixed(0)}%"><span>${o.dates[0]}</span><span>${o.dates[1]}</span></div>`:''}`;
 }
-const S1=x=>x&&x.n?`<span class="${cls(x.avg)}">${P(x.avg)}</span><br><span class="mut" style="font-size:11px">勝率${R(x.win)}・${x.n}件</span>`:'—';
+const legend=a=>`<div class="lg">${a.map(([c,l])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')}</div>`;
 const PER=['2003-2007','2008-2012','2013-2017','2018-2026'];
-function perTable(rows){ // rows: [label, statsByPeriod]
-  return `<div class="wrap"><table class="tight"><tr><th>条件</th><th>全期間</th>${PER.map(p=>`<th>${p.slice(2,4)}〜${p.slice(7)}</th>`).join('')}</tr>
-  ${rows.map(([l,o])=>`<tr><td>${l}</td><td>${S1(o.all)}</td>${PER.map(p=>`<td>${S1(o[p])}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const S1=x=>x&&x.n?`<span class="${cls(x.avg)}">${P(x.avg)}</span><span class="s">勝率${R(x.win)}・${x.n.toLocaleString()}件</span>`:'—';
+function perTable(rows){
+  return `<table><tr><th>条件</th><th>1回の平均（全期間）</th></tr>${rows.map(([l,o])=>`<tr><td>${l}</td><td>${S1(o.all)}</td></tr>`).join('')}</table>
+  <details class="more"><summary>期間別に見る ›</summary><div class="wrap stk"><table class="hm"><tr><th>条件</th>${PER.map(p=>`<th>${p.slice(2,4)}〜${p.slice(7)}</th>`).join('')}</tr>
+  ${rows.map(([l,o])=>`<tr><td>${l}</td>${PER.map(p=>`<td>${S1(o[p])}</td>`).join('')}</tr>`).join('')}</table></div></details>`;
 }
 
 function renderMkt(){
-  const g=D.regime, b=D.breadth, H=D.breadth_hist, U=D.pulse, ST=U.stats||{}, RH=D.regime_hist;
-  const mc={panic:'off',wash:'on',bear:'off',normal:''}[U.mode.key];
-  const z=(ST.breadth_zones||{})[U.zone]||{}, zall=(ST.breadth_zones||{})['全期間']||{};
+  const g=D.regime,b=D.breadth,U=D.pulse,ST=U.stats||{},RH=D.regime_hist,H=D.breadth_hist;
+  const ref=s=>D.refs.find(r=>r.sym===s)||{},n=ref('^N225'),tp=ref('1306.T'),gr=ref('2516.T');
+  const z=(ST.breadth_zones||{})[U.zone]||{},zall=(ST.breadth_zones||{})['全期間']||{};
   const reg=(ST.regime||{})[g.vs200>0?'above':'below']||{};
-  const refs=D.refs.map(r=>`<tr><td>${esc(r.name)}</td><td>${Y(r.close)}</td><td class="${cls(r.chg)}">${P(r.chg)}</td><td class="${cls(r.r5)}">${P(r.r5)}</td><td class="${cls(r.r21)}">${P(r.r21)}</td><td class="${cls(r.vs200)}">${P(r.vs200)}</td><td>${P(r.from_high)}</td></tr>`).join('');
-  const bnf=ST.bnf||{}, wash=ST.washout||{}, q=ST.quiet||{}, fl=ST.sector_flow||{}, pdd=ST.panic_days||{};
-  const qrows=q.by_period?Object.entries(q.by_period).map(([k,o])=>`<tr><td>${k.replace('-','〜')}</td><td class="${cls(o.cagr)}">${P(o.cagr)}</td><td class="${cls(o.cagr_bench)}">${P(o.cagr_bench)}</td><td>${P(o.dd,0)}</td><td>${P(o.dd_bench,0)}</td><td>${R(o.month_win_vs_bench)}</td></tr>`).join(''):'';
-  const W=U.wash;
-  const mrow=k=>{const x=b[k];return `<tr><td>${k==='all'?'全体':x.name}</td><td>${x.n}</td><td>${R(x.a50)}</td><td>${R(x.a200)}</td><td class="up">${x.nh}</td><td class="dn">${x.nl}</td><td>${x.tt}<br><span class="mut" style="font-size:11px">${R(x.tt_rate,1)}</span></td></tr>`};
+  const bnf=ST.bnf||{},wash=ST.washout||{},q=ST.quiet||{},fl=ST.sector_flow||{},pdd=ST.panic_days||{},W=U.wash;
+  const mp={panic:'dn',wash:'up',bear:'dn',normal:''}[U.mode.key]||'';
+  const big=U.a50*100;
   const washTxt=W.active?`点灯中：サイン ${W.last_signal}、20日の検証期間はあと${W.left}日`
     :W.armed?`待機：直近10日の最低 ${R(W.a50_min10,1)}（20%未満）。${R(W.need,1)}以上に戻ればサイン`
     :`なし：直近10日の最低 ${R(W.a50_min10,1)}（20%未満で待機に入る）。前回のサイン ${W.last_signal||'—'}`;
+  const refRows=D.refs.map(r=>`<tr><td>${esc(RN[r.name]||r.name)}<span class="s">${Y(r.close)}</span></td><td class="${cls(r.chg)}">${P(r.chg)}</td><td class="${cls(r.r5)}">${P(r.r5)}</td><td class="${cls(r.r21)}">${P(r.r21)}</td><td class="${cls(r.from_high)}">${P(r.from_high)}</td></tr>`).join('');
+  const mrow=k=>{const x=b[k];return `<tr><td>${k==='all'?'全体':esc(x.name)}<span class="s">${x.n.toLocaleString()}銘柄</span></td><td>${R(x.a50)}</td><td>${R(x.a200)}</td><td><span class="up">${x.nh}</span> / <span class="dn">${x.nl}</span></td><td>${x.tt}<span class="s">${R(x.tt_rate,1)}</span></td></tr>`};
+  const qrows=q.by_period?Object.entries(q.by_period).map(([k,o])=>`<tr><td>${k.replace('-','〜')}</td><td class="${cls(o.cagr)}">${P(o.cagr)}<span class="s">TOPIX ${P(o.cagr_bench)}</span></td><td>${P(o.dd,0)}<span class="s">TOPIX ${P(o.dd_bench,0)}</span></td><td>${R(o.month_win_vs_bench)}</td></tr>`).join(''):'';
+  const flowRows=U.flow.map(r=>{const d=r.flow-r.flow_5ago;return `<tr><td>${esc(r.name)}<span class="s">${r.n}銘柄・RS21 ${r.rs21}／RS189 ${r.rs189}</span></td><td class="${cls(r.flow)}"><b>${r.flow>0?'+':''}${r.flow}</b><span class="s">${d>0?'▲':d<0?'▼':''}${d?Math.abs(d):'5日前と同じ'}</span></td><td class="${cls(r.r5)}">${P(r.r5)}</td><td class="${cls(r.r21)}">${P(r.r21)}</td></tr>`}).join('');
   $('#mkt').innerHTML=`
-  <div class="card"><h2>今日の判定<span>${D.session}</span></h2>
-    <div class="bar ${mc}"><b>${esc(U.mode.label)}</b>　${esc(U.mode.text)}</div>
-    <details class="x"><summary>読み方</summary><div>日本株の2003〜2026年の検証で効いた条件だけを使った「今日の状態」。売買の推奨ではない。検証は現在上場している銘柄だけで計算（上場廃止銘柄を含まない）ため、個別株の数字は良く出やすい。米国式の順張り（ブレイク・初押し・高値更新）は日本株では効かなかったので使っていない。</div></details>
-    <div class="grid">
-      <div class="kpi"><span>50日線より上（流動性上位${U.liquid_n}）</span><b>${R(U.a50,1)}</b><i class="mut">5日前 ${R(U.a50_5ago,1)}・1か月前 ${R(U.a50_21ago,1)}</i></div>
-      <div class="kpi"><span>25日線から−20%以下の割合</span><b class="${U.panic_today?'dn':''}">${R(U.panic_share,1)}</b><i class="mut">5%以上で全面安の日。直近20日で${U.panic_days_20}日</i></div>
-      <div class="kpi"><span>日経平均 52週高値から</span><b class="${U.bear?'dn':''}">${P(U.n225_from_high)}</b><i class="mut">−20%超で弱気相場</i></div>
+  <div class="hsec">① 結論</div><div class="hnote">今日・1週間・1か月を一画面で</div>
+  <div class="card">
+    <h2>今日の地合い <span class="pill ${mp}">${esc(U.mode.label)}</span><span class="rt">${md(D.session)} 引け</span></h2>
+    <div class="hero"><div class="big">${big.toFixed(1)}<small>%</small></div><div class="lab">50日線より上の銘柄（流動性上位${U.liquid_n}）</div></div>
+    <div class="gauge"><i style="left:${Math.min(Math.max(big,0),100)}%"></i></div>
+    <div class="gscale"><span>0%</span><span>20%：反発の待機</span><span>50%</span><span>100%</span></div>
+    <div class="inset"><b>${esc(U.mode.text)}。</b>今と同じ水準（${U.zone}）だった日の、TOPIXのその後20日は<b>平均${P((z.h20||{}).avg)}・上昇${R((z.h20||{}).win)}</b>（全期間 ${P((zall.h20||{}).avg)}・${R((zall.h20||{}).win)}、2003年〜）。</div>
+    <div class="kp">
+      <div class="k"><div class="t">日経 高値から</div><div class="v ${U.bear?'dn':''}">${P(U.n225_from_high)}</div><div class="n">52週・−20%超で弱気相場</div></div>
+      <div class="k"><div class="t">25日線から−20%以下</div><div class="v ${U.panic_today?'dn':''}">${R(U.panic_share,1)}</div><div class="n">5%以上で全面安</div></div>
+      <div class="k"><div class="t">全面安の日</div><div class="v">${U.panic_days_20}<small style="font-size:12px">日</small></div><div class="n">直近20日（60日で${U.panic_days_60}日）</div></div>
     </div>
-    <div class="m" style="font-size:12px;margin-top:8px">今の水準（50日線より上が${U.zone}）だった日の、TOPIX連動ETFのその後20日：平均${P((z.h20||{}).avg)}・上昇${R((z.h20||{}).win)}（全期間平均${P((zall.h20||{}).avg)}・${R((zall.h20||{}).win)}、2003年〜）</div>
+    <dl class="hz">
+      <dt>日次</dt><dd>日経 <span class="${cls(n.chg)}">${P(n.chg)}</span>・TOPIX <span class="${cls(tp.chg)}">${P(tp.chg)}</span>・グロース <span class="${cls(gr.chg)}">${P(gr.chg)}</span>。新高値${b.all.nh}・新安値${b.all.nl}。</dd>
+      <dt>週次</dt><dd>TOPIX 5日 <span class="${cls(tp.r5)}">${P(tp.r5)}</span>。50日線より上は5日前の${R(U.a50_5ago,1)}から${R(U.a50,1)}へ。</dd>
+      <dt>月次</dt><dd>TOPIX 1か月 <span class="${cls(tp.r21)}">${P(tp.r21)}</span>、200日線から${P(g.vs200)}。50日線より上は1か月前${R(U.a50_21ago,1)}。</dd>
+    </dl>
+    ${fold('読み方',`日本株の2003〜2026年の検証で効いた条件だけを使った「今日の状態」。売買の推奨ではない。検証は現在上場している銘柄だけで計算（上場廃止銘柄を含まない）ため、個別株の数字は良く出やすい。米国式の順張り（ブレイク・初押し・高値更新）は日本株では効かなかったので使っていない。`)}
   </div>
-  <div class="card"><h2>指数<span>日次・週次・月次</span></h2>
-    <div class="wrap"><table class="tight"><tr><th>指数</th><th>終値</th><th>1日</th><th>5日</th><th>1か月</th><th>200日線</th><th>高値から</th></tr>${refs}</table></div>
-    ${RH?`<div class="sec">TOPIX連動ETFと50日線・200日線<small>120日</small></div>${line([RH.close,RH.ma50,RH.ma200],{dates:RH.dates,refLabel:'黒=終値 青=50日線 茶=200日線',fmt:Y})}`:''}
-    <div class="m" style="font-size:12px;margin-top:6px">200日線の${g.vs200>0?'上':'下'}にあった日の、その後60日：平均${P((reg.h60||{}).avg)}・上昇${R((reg.h60||{}).win)}（2003年〜）。上と下で差は小さく、日本株では200日線だけで新規を止める根拠は弱い。</div>
+
+  <div class="hsec">② 指数と広がり</div>
+  <div class="card"><h2>指数 <span class="pill ${g.vs200<0?'dn':'up'}">TOPIX 200日線の${g.vs200<0?'下':'上'}</span></h2>
+    <table><tr><th>指数</th><th>1日</th><th>5日</th><th>1か月</th><th>高値から</th></tr>${refRows}</table>
+    <div class="sub">TOPIX（1306）と50日線・200日線<small>120日</small></div>
+    ${RH?chart([{v:RH.close},{v:RH.ma50,c:'#2f6db5',w:1.3},{v:RH.ma200,c:'#9a843a',w:1.3}],{dates:[md(RH.dates[0]),md(RH.dates.at(-1))],fmt:v=>v.toFixed(0)}):''}
+    ${legend([['#1c1b19','終値'],['#2f6db5','50日線'],['#9a843a','200日線']])}
+    ${fold('説明',`200日線の${g.vs200>0?'上':'下'}にあった日の、その後60日：平均${P((reg.h60||{}).avg)}・上昇${R((reg.h60||{}).win)}（2003年〜）。上と下で差は小さく、日本株では200日線だけで新規を止める根拠は弱い。`)}
   </div>
-  <div class="card"><h2>全面安（25日線から−20%以下）<span>${U.bnf_count}銘柄</span></h2>
-    <details class="x"><summary>読み方</summary><div>${esc(bnf.rule||'')}。${esc(bnf.note||'')}。同じ買い方でも、全面安の日だけに絞ると成績が大きく違う。直近の全面安の日：${(U.panic_recent||[]).slice(-8).join('、')}。</div></details>
-    ${line([U.hist.panic],{dates:U.hist.dates,ref:0.05,refLabel:'赤線=5%',fmt:v=>R(v,1),shade:U.hist.panic.map(x=>x>=0.05)})}
+  <div class="card"><h2>市場の広がり <span class="rt">内国株・上場1年以上</span></h2>
+    <table><tr><th>市場</th><th>50日線上</th><th>200日線上</th><th>新高値/安値</th><th>TT通過</th></tr>${['all','P','S','G'].map(mrow).join('')}</table>
+    <div class="sub">50日線より上の割合<small>流動性上位・1年／薄赤＝全面安の日</small></div>
+    ${chart([{v:U.hist.a50,c:'#17685c'}],{dates:[md(U.hist.dates[0]),md(U.hist.dates.at(-1))],refs:[{y:.5,l:'50%'},{y:.2,l:'20%',c:'#b3362c'}],shade:U.hist.panic.map(x=>x>=.05),fmt:v=>R(v),lo:0,h:120})}
+    <details class="more"><summary>TT通過数・新高値−新安値の推移 ›</summary>
+      <div class="sub">TT通過数（RS条件を除く7条件）<small>120日</small></div>${chart([{v:H.tt7,c:'#2f6db5'}],{dates:[md(H.dates[0]),md(H.dates.at(-1))],fmt:v=>v,h:90})}
+      <div class="sub">新高値 − 新安値<small>120日</small></div>${chart([{v:H.nh.map((x,i)=>x-H.nl[i]),c:'#9a843a'}],{dates:[md(H.dates[0]),md(H.dates.at(-1))],refs:[{y:0,l:'0'}],fmt:v=>v,h:90})}
+    </details>
+    ${fold('説明','50日線・200日線の上にいる銘柄の割合、52週の新高値・新安値の数、トレンドテンプレート8条件をすべて満たした銘柄数（RSは全銘柄内の順位）。')}
+  </div>
+
+  <div class="hsec">③ 全面安と反発</div>
+  <div class="card"><h2>全面安 <span class="pill ${U.panic_today?'dn':''}">${U.panic_today?'今日は全面安':'今日は該当なし'}</span><span class="rt">25日線から−20%以下 ${U.bnf_count}銘柄</span></h2>
+    ${chart([{v:U.hist.panic,c:'#1c1b19',w:1.4}],{dates:[md(U.hist.dates[0]),md(U.hist.dates.at(-1))],refs:[{y:.05,l:'5%',c:'#b3362c'}],shade:U.hist.panic.map(x=>x>=.05),fmt:v=>R(v,1),lo:0,h:110})}
+    <div class="inset">全面安の日（${pdd.count??'—'}日）の、TOPIXのその後20日：<b>平均${P(((pdd.topix_fwd||{}).h20||{}).avg)}・上昇${R(((pdd.topix_fwd||{}).h20||{}).win)}</b></div>
+    <div class="sub">−20%以下の銘柄を買った場合<small>手仕舞いまで平均${bnf.panic_hold_days??'—'}日</small></div>
     ${perTable([['全面安の日',bnf.panic||{}],['それ以外の日',bnf.alone||{}]])}
-    <div class="m" style="font-size:12px">1回あたりの平均（手仕舞いまで平均${bnf.panic_hold_days??'—'}日）。全面安の日のTOPIX連動ETF：その後20日 平均${P(((pdd.topix_fwd||{}).h20||{}).avg)}・上昇${R(((pdd.topix_fwd||{}).h20||{}).win)}（${pdd.count??'—'}日）。</div>
-    <div class="sec">今日 −20%以下の流動性上位銘柄<small>乖離の大きい順・最大15</small></div>
-    <div class="wrap"><table class="tight"><tr><th>銘柄</th><th>25日線から</th><th>終値</th><th>25日線</th><th>1日</th></tr>
-    ${U.bnf.map(r=>`<tr><td>${nm(r.t)}<div class="mut" style="font-size:11px">${sub(r.t)}</div></td><td class="dn">${P(r.dev)}</td><td>${Y(r.close)}</td><td>${Y(r.ma25)}</td><td class="${cls(r.chg)}">${P(r.chg)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">なし</td></tr>'}</table></div>
+    <details class="more"><summary>今日 −20%以下の流動性上位銘柄（${U.bnf.length}） ›</summary>
+      <table><tr><th>銘柄</th><th>25日線から</th><th>終値</th><th>1日</th></tr>
+      ${U.bnf.map(r=>`<tr><td>${nm(r.t)}<span class="s">${sub(r.t)}</span></td><td class="dn">${P(r.dev)}</td><td>${Y(r.close)}</td><td class="${cls(r.chg)}">${P(r.chg)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">なし</td></tr>'}</table></details>
+    ${fold('説明',`${esc(bnf.rule||'')}。${esc(bnf.note||'')}。同じ買い方でも、全面安の日だけに絞ると成績が大きく違う。直近の全面安の日：${(U.panic_recent||[]).slice(-8).map(md).join('、')}。`)}
   </div>
-  <div class="card"><h2>反発サイン<span>50日線より上の割合</span></h2>
-    <div class="bar ${W.active?'on':''}">${washTxt}</div>
-    <details class="x"><summary>読み方</summary><div>${esc(wash.rule||'')}。${esc(wash.note||'')}。下は、サイン翌日から20日間持った場合の1回あたりの成績。直近のサイン：${(wash.dates||[]).join('、')}。</div></details>
-    ${line([U.hist.a50],{dates:U.hist.dates,ref:0.2,refLabel:'赤線=20%',fmt:v=>R(v,1)})}
+  <div class="card"><h2>反発サイン <span class="pill ${W.active?'up':W.armed?'w':''}">${W.active?'点灯中':W.armed?'待機':'なし'}</span></h2>
+    <div class="inset">${washTxt}</div>
+    ${chart([{v:U.hist.a50,c:'#17685c'}],{dates:[md(U.hist.dates[0]),md(U.hist.dates.at(-1))],refs:[{y:.2,l:'20%',c:'#b3362c'}],fmt:v=>R(v),lo:0,h:100})}
+    <div class="sub">サイン翌日から20日持った場合</div>
     ${perTable([['TOPIX連動ETF',wash.topix_1x||{}],['日経平均2倍',wash.nikkei_2x||{}],['弱気相場中（除外）',wash.bear_skipped||{}]])}
+    ${fold('説明',`${esc(wash.rule||'')}。${esc(wash.note||'')}。直近のサイン：${(wash.dates||[]).join('、')}。`)}
   </div>
-  <div class="card"><h2>値動きの小さい大型株<span>${U.quiet.length}銘柄</span></h2>
-    <details class="x"><summary>読み方</summary><div>${esc(q.rule||'')}。比較はTOPIX連動ETF。月次勝率＝TOPIX連動ETFを上回った月の割合。2013〜2017年の上げ相場では下回った。強いのは下げ相場で崩れにくいこと。</div></details>
-    <div class="wrap"><table class="tight"><tr><th>期間</th><th>年率</th><th>TOPIX</th><th>最大下落</th><th>TOPIX</th><th>月次勝率</th></tr>${qrows}</table></div>
-    <div class="sec">今日の条件に当てはまる20銘柄<small>値動きの小さい順</small></div>
-    <div class="wrap"><table class="tight"><tr><th>銘柄</th><th>60日の値動き(年率)</th><th>高値比</th><th>1か月</th></tr>
-    ${U.quiet.map(r=>`<tr><td>${nm(r.t)}<div class="mut" style="font-size:11px">${sub(r.t)}</div></td><td>${R(r.vol,1)}</td><td>${R(r.near)}</td><td class="${cls(r.r21)}">${P(r.r21)}</td></tr>`).join('')}</table></div>
+
+  <div class="hsec">④ 補助</div>
+  <div class="card"><h2>値動きの小さい大型株 <span class="rt">${U.quiet.length}銘柄</span></h2>
+    <table><tr><th>期間</th><th>年率</th><th>最大下落</th><th>月次勝率</th></tr>${qrows}</table>
+    <details class="more"><summary>今日の条件に当てはまる${U.quiet.length}銘柄 ›</summary>
+      <table><tr><th>銘柄</th><th>値動き(年率)</th><th>高値比</th><th>1か月</th></tr>
+      ${U.quiet.map(r=>`<tr><td>${nm(r.t)}<span class="s">${sub(r.t)}</span></td><td>${R(r.vol,1)}</td><td>${R(r.near)}</td><td class="${cls(r.r21)}">${P(r.r21)}</td></tr>`).join('')}</table></details>
+    ${fold('説明',`${esc(q.rule||'')}。比較はTOPIX連動ETF。月次勝率＝TOPIX連動ETFを上回った月の割合。2013〜2017年の上げ相場では下回った。強いのは下げ相場で崩れにくいこと。`)}
   </div>
-  <div class="card"><h2>業種の資金の流れ<span>33業種・RS21−RS189</span></h2>
-    <details class="x"><summary>読み方</summary><div>${esc(fl.rule||'')}。プラス＝最近1か月の強さが長期の強さより上（資金が入ってきている）。ただし過去検証では、月末の上位5業種と下位5業種のその後21日の差は平均${P(((fl.spread_21d||{}).all||{}).avg,2)}（上位が勝った月${R(((fl.spread_21d||{}).all||{}).win)}）で、この順位だけで次の1か月は予測できなかった。今どこに資金が動いているかを見る計器として使う。</div></details>
-    <div class="wrap"><table class="tight"><tr><th>業種</th><th>流入</th><th>5日前</th><th>RS21</th><th>RS189</th><th>1日</th><th>5日</th><th>1か月</th></tr>
-    ${U.flow.map(r=>`<tr><td>${esc(r.name)}<div class="mut" style="font-size:11px">${r.n}銘柄</div></td><td class="${cls(r.flow)}"><b>${r.flow>0?'+':''}${r.flow}</b></td><td class="mut">${r.flow_5ago>0?'+':''}${r.flow_5ago}</td><td>${r.rs21}</td><td>${r.rs189}</td><td class="${cls(r.chg)}">${P(r.chg)}</td><td class="${cls(r.r5)}">${P(r.r5)}</td><td class="${cls(r.r21)}">${P(r.r21)}</td></tr>`).join('')}</table></div>
-  </div>
-  <div class="card"><h2>市場の広がり<span>内国株・上場1年以上</span></h2>
-    <details class="x"><summary>読み方</summary><div>50日線・200日線の上にいる銘柄の割合、52週の新高値・新安値の数、トレンドテンプレート8条件をすべて満たした銘柄数（RSは全銘柄内の順位）。</div></details>
-    <div class="wrap"><table class="tight"><tr><th>市場</th><th>銘柄</th><th>50日線上</th><th>200日線上</th><th>新高値</th><th>新安値</th><th>TT通過</th></tr>
-    ${['all','P','S','G'].map(mrow).join('')}</table></div>
-    <div class="sec">50日線より上の割合</div>${spark(H.a50,{fmt:v=>R(v),ref:0.5})}
-    <div class="sec">TT通過数（RS条件を除く7条件）</div>${spark(H.tt7,{color:'#3774d3'})}
-    <div class="sec">新高値 − 新安値</div>${spark(H.nh.map((x,i)=>x-H.nl[i]),{color:'#8a7b3c',ref:0})}
+  <div class="card"><h2>業種の資金の流れ <span class="rt">33業種・流入＝RS21−RS189</span></h2>
+    <table><tr><th>業種</th><th>流入</th><th>5日</th><th>1か月</th></tr>${flowRows}</table>
+    ${fold('説明',`${esc(fl.rule||'')}。プラス＝最近1か月の強さが長期の強さより上（資金が入ってきている）。流入の下の矢印は5日前からの変化。ただし過去検証では、月末の上位5業種と下位5業種のその後21日の差は平均${P(((fl.spread_21d||{}).all||{}).avg,2)}（上位が勝った月${R(((fl.spread_21d||{}).all||{}).win)}）で、この順位だけで次の1か月は予測できなかった。今どこに資金が動いているかを見る計器として使う。`)}
   </div>`;
 }
 
 function renderSec(){
-  const S=D.sectors, gate=S.filter(s=>s.status);
-  const badge=s=>s.status?`<span class="st ${{合格:'ok',過熱:'hot',監視:'watch'}[s.status]}">${s.status}</span>`:'';
-  const mv=s=>{const d=s.rank_then-s.rank;return d>0?`<span class="up">▲${d}</span>`:d<0?`<span class="dn">▼${-d}</span>`:'<span class="mut">・</span>'};
-  const gateHtml=gate.length?gate.map(s=>`<div class="row ${s.status==='合格'?'':'w'}"><div class="h"><span>${esc(s.name)}${badge(s)}</span><span class="${cls(s.r63)}">3か月 ${P(s.r63)}</span></div>
-    <div class="m">高値から ${P(s.from_high)}・200日線 ${P(s.ext200)}・主導株 ${s.leaders}/${s.n}（${s.lead.map(t=>esc(t.replace('.T',''))).join(' ')}）</div>
-    ${s.status==='合格'?`<div class="m">押し目候補（2番手以降）：${s.cands.length?s.cands.map(c=>`${nm(c.t)}（RS${c.rs}・高値${P(c.off,0)}）`).join(' / '):'条件に合う押し目なし（待つ）'}</div>`
-      :s.status==='過熱'?'<div class="m">200日線から+150%超。新規は見送り。</div>':'<div class="m">着火待ち（3か月+30%かつ52週高値圏で合格）。</div>'}</div>`).join('')
+  const S=D.sectors,gate=S.filter(s=>s.status);
+  const gateHtml=gate.length?gate.map(s=>`<div class="item"><div class="h">${esc(s.name)}${badge(s.status)}<span class="r ${cls(s.r63)}">3か月 ${P(s.r63)}</span></div>
+    <div class="stats"><span>高値から <b>${P(s.from_high)}</b></span><span>200日線 <b>${P(s.ext200)}</b></span><span>主導株 <b>${s.leaders}/${s.n}</b></span></div>
+    <div class="m">${s.status==='合格'?`押し目候補：${s.cands.length?s.cands.map(c=>`${nm(c.t)}（RS${c.rs}・高値${P(c.off,0)}）`).join(' / '):'条件に合う押し目なし（待つ）'}`:s.status==='過熱'?'200日線から+150%超。新規は見送り。':'着火待ち（3か月+30%かつ52週高値圏で合格）。'}</div></div>`).join('')
     :'<div class="empty">合格・監視の業種なし。</div>';
   $('#sec').innerHTML=`
-  <div class="card"><h2>業種判定（3条件）<span>東証33業種</span></h2>
-    <details class="x"><summary>読み方</summary><div>米国版テーマ判定と同じ3条件を33業種の等ウェイト指数に当てはめたもの。①着火＝52週高値の3%以内かつ3か月+30%以上、②広がり＝RS85以上かつ200日線上の主導株が3銘柄以上、③過熱でない＝200日線から+150%以内。33業種は米国の細分テーマより粗いので、合格はかなり出にくい。日本株での検証はまだ。対象は50日平均売買代金1億円以上。</div></details>
-    ${gateHtml}</div>
-  <div class="card"><h2>業種ローテーション<span>3か月リターン順</span></h2>
-    <details class="x"><summary>読み方</summary><div>順位の矢印は「1か月前の時点の3か月リターン順位」からの変化。TT率＝業種内でトレンドテンプレート8条件を通過した割合。${D.sectors_skipped.length?`対象銘柄が5未満のため除外：${D.sectors_skipped.map(esc).join('・')}。`:''}</div></details>
-    <div class="wrap"><table class="tight"><tr><th>業種</th><th>順位</th><th>1か月</th><th>3か月</th><th>高値から</th><th>50日線上</th><th>TT率</th></tr>
-    ${S.map(s=>`<tr><td>${esc(s.name)}${badge(s)}</td><td>${s.rank}&nbsp;${mv(s)}</td><td class="${cls(s.r21)}">${P(s.r21)}</td><td class="${cls(s.r63)}">${P(s.r63)}</td><td>${P(s.from_high)}</td><td>${R(s.a50)}</td><td>${R(s.tt_rate)}</td></tr>`).join('')}
-    </table></div></div>`;
+  <div class="card"><h2>業種判定 <span class="pill ${gate.length?'w':''}">${gate.length?`${gate.length}業種`:'該当なし'}</span><span class="rt">東証33業種・3条件</span></h2>
+    ${gateHtml}
+    ${fold('説明','米国版テーマ判定と同じ3条件を33業種の等ウェイト指数に当てはめたもの。①着火＝52週高値の3%以内かつ3か月+30%以上、②広がり＝RS85以上かつ200日線上の主導株が3銘柄以上、③過熱でない＝200日線から+150%以内。33業種は米国の細分テーマより粗いので、合格はかなり出にくい。日本株での検証はまだ。対象は50日平均売買代金1億円以上。')}</div>
+  <div class="card"><h2>業種ローテーション <span class="rt">3か月リターン順</span></h2>
+    <table><tr><th>業種</th><th>1か月</th><th>3か月</th><th>高値から</th><th>50日線上</th></tr>
+    ${S.map(s=>`<tr><td>${esc(s.name)} ${s.status?badge(s.status):''}<span class="s">${s.rank}位 ${mv(s)}</span></td><td class="${cls(s.r21)}">${P(s.r21)}</td><td class="${cls(s.r63)}">${P(s.r63)}</td><td>${P(s.from_high)}</td><td>${R(s.a50)}</td></tr>`).join('')}</table>
+    ${fold('説明',`順位の矢印は「1か月前の時点の3か月リターン順位」からの変化。${D.sectors_skipped.length?`対象銘柄が5未満のため除外：${D.sectors_skipped.map(esc).join('・')}。`:''}`)}</div>`;
 }
 
-
 function renderTheme(){
-  const T=D.theme; if(!T){$('#theme').innerHTML='<div class="card"><div class="empty">テーマデータなし</div></div>';return;}
-  const badge=s=>s.status?`<span class="st ${{合格:'ok',過熱:'hot',監視:'watch'}[s.status]}">${s.status}</span>`:'';
-  const mv=s=>{const d=s.rank_then-s.rank;return d>0?`<span class="up">▲${d}</span>`:d<0?`<span class="dn">▼${-d}</span>`:'<span class="mut">・</span>'};
+  const T=D.theme;if(!T){$('#theme').innerHTML='<div class="card"><div class="empty">テーマデータなし</div></div>';return;}
   const code=t=>esc(t.replace('.T',''));
   const short=t=>{const n=D.names[t];return `${code(t)} ${esc(n?n.name:'')}`};
-  const glabel=g=>g.label?esc(g.label):`連動群：${g.core.slice(0,2).map(t=>esc((D.names[t]||{}).name||code(t))).join('・')}など`;
-  const gate=[...T.themes.filter(x=>x.status).map(x=>({...x,kind:'テーマ',title:esc(x.name),mem:x.top})),
-              ...T.groups.filter(x=>x.status&&x.n>=5).map(x=>({...x,kind:'連動群',title:glabel(x),mem:x.members.slice(0,5)}))];
-  const order={合格:0,監視:1,過熱:2}; gate.sort((a,b)=>order[a.status]-order[b.status]||(b.r63-a.r63));
-  const gateHtml=gate.length?gate.map(x=>`<div class="row ${x.status==='合格'?'':'w'}"><div class="h"><span>${x.title}${badge(x)}<span class="chip">${x.kind}</span></span><span class="${cls(x.r63)}">3か月 ${P(x.r63)}</span></div>
-    <div class="m">高値から ${P(x.from_high)}・200日線 ${P(x.ext200)}・主導株 ${x.leaders}/${x.n}</div>
-    <div class="m">${x.mem.map(short).join(' / ')}</div></div>`).join(''):'<div class="empty">合格・監視のテーマなし</div>';
-  const cands=T.cands.map(r=>{const g=T.groups.find(g=>g.id===r.gid);const th=[...new Set(r.themes)];
-    const gl=g?(g.label&&th.includes(g.label)?'':`連動：${g.label?esc(g.label):g.core.filter(t=>t!==r.t).slice(0,2).map(t=>esc((D.names[t]||{}).name||code(t))).join('・')+'など'}`):'';
-    const sub=[th.map(esc).join('・'),gl].filter(Boolean).join('／');
-    return `<tr><td>${nm(r.t)}<div class="mut" style="font-size:11px">${sub}</div></td><td>${r.rs??'—'}</td><td>${R(r.near)}</td><td class="${cls(r.r126)}">${P(r.r126,0)}</td></tr>`}).join('');
-  const lone=T.lone.slice(0,12).map(r=>short(r.t)).join(' / ');
-  const majors=[...new Set(T.themes.map(x=>x.major))];
-  const rot=T.themes.map(x=>`<tr><td>${esc(x.name)}${badge(x)}<div class="mut" style="font-size:11px">${esc(x.major)}・${x.n}銘柄</div></td><td>${x.rank}&nbsp;${mv(x)}</td><td class="${cls(x.r21)}">${P(x.r21)}</td><td class="${cls(x.r63)}">${P(x.r63)}</td><td>${P(x.from_high)}</td><td>${x.leaders}</td></tr>`).join('');
-  const grp=T.groups.slice(0,15).map(g=>`<tr><td>${glabel(g)}<div class="mut" style="font-size:11px">${g.n}銘柄・${g.members.slice(0,4).map(short).join(' / ')}</div></td><td class="${cls(g.r21)}">${P(g.r21)}</td><td class="${cls(g.r63)}">${P(g.r63)}</td><td>${P(g.from_high)}</td><td>${g.leaders}${badge(g)}</td></tr>`).join('');
+  const glabel=g=>g.label?esc(g.label):`${g.core.slice(0,2).map(t=>esc((D.names[t]||{}).name||code(t))).join('・')}など`;
+  const thNames=new Set(T.themes.filter(x=>x.status).map(x=>x.name));
+  const gate=[...T.themes.filter(x=>x.status).map(x=>({...x,kind:'テーマ',title:esc(x.name),mem:x.top,also:T.groups.some(g=>g.status&&g.n>=5&&g.label===x.name)})),
+              ...T.groups.filter((x,i,a)=>x.status&&x.n>=5&&!thNames.has(x.label)&&!(x.label&&a.findIndex(y=>y.status&&y.n>=5&&y.label===x.label)<i)).map(x=>({...x,kind:'連動群',title:glabel(x),mem:x.members.slice(0,6)}))];
+  const order={合格:0,監視:1,過熱:2};gate.sort((a,b)=>order[a.status]-order[b.status]||(b.r63-a.r63));
+  const gateHtml=gate.length?gate.map(x=>`<div class="item"><div class="h">${x.title}${badge(x.status)}<span class="chip" style="margin:0">${x.kind}</span>${x.also?'<span class="chip g" style="margin:0">連動群でも</span>':''}<span class="r ${cls(x.r63)}">3か月 ${P(x.r63)}</span></div>
+    <div class="stats"><span>高値から <b>${P(x.from_high)}</b></span><span>200日線 <b>${P(x.ext200)}</b></span><span>主導株 <b>${x.leaders}/${x.n}</b></span></div>
+    <details class="more"><summary>構成銘柄 ›</summary><div class="m">${x.mem.map(short).join('<br>')}</div></details></div>`).join(''):'<div class="empty">合格・監視のテーマなし</div>';
+  const cands=T.cands.map(r=>{const th=[...new Set(r.themes)];return `<tr><td>${nm(r.t)}<span class="s">${th.length?th.map(esc).join('・'):sub(r.t)}</span></td><td>${r.rs??'—'}</td><td>${R(r.near)}</td><td class="${cls(r.r126)}">${P(r.r126,0)}</td></tr>`}).join('');
+  const rot=T.themes.map(x=>`<tr><td>${esc(x.name)} ${x.status?badge(x.status):''}<span class="s">${x.rank}位 ${mv(x)}・${esc(x.major)}・主導${x.leaders}/${x.n}</span></td><td class="${cls(x.r21)}">${P(x.r21)}</td><td class="${cls(x.r63)}">${P(x.r63)}</td><td>${P(x.from_high)}</td></tr>`).join('');
+  const grp=T.groups.slice(0,15).map(g=>`<tr><td>${glabel(g)} ${g.status?badge(g.status):''}<span class="s">${g.n}銘柄・主導${g.leaders}</span></td><td class="${cls(g.r21)}">${P(g.r21)}</td><td class="${cls(g.r63)}">${P(g.r63)}</td><td>${P(g.from_high)}</td></tr>`).join('');
   $('#theme').innerHTML=`
-  <div class="card"><h2>テーマ判定（3条件）<span>細かいテーマ＋連動群</span></h2>
-    <details class="x"><summary>読み方</summary><div>米国版と同じ3条件。①着火＝等ウェイト指数が52週高値の3%以内かつ3か月+30%以上、②広がり＝RS85以上かつ200日線上の主導株3銘柄以上、③過熱でない＝200日線から+150%以内。監視＝3か月+20%以上・高値から10%以内・主導株3以上。連動群は5銘柄以上のものだけ表示（4銘柄の群は偶然の連動が混じりやすい）。<br>検証（2018〜2026年・月末・120日後）：連動群で合格したグループの銘柄は大化け率10.5%（平常5%）、平均+7.7%（市場+4.2%）。ただし市場を上回ったのは49%で、当たり外れは大きい。</div></details>
-    ${gateHtml}</div>
-  <div class="card"><h2>先導株候補<span>${T.cands.length}銘柄</span></h2>
-    <details class="x"><summary>読み方</summary><div>6か月リターン上位20%・52週高値の90%以上で、かつ「3か月の強さが上位30%の連動群」に入っている銘柄。検証（2018〜2026年・120日後）：大化け8.5%・大負け4.4%・市場比+5.2%（前半+1.9%・後半+6.9%）。同じ強さでも連動する仲間がいない銘柄は大負け8.6%・市場比−2.3%。33業種で絞った場合は市場比+2.3%。売買ルールではなく候補のふるい。</div></details>
-    <div class="wrap"><table><tr><th>銘柄</th><th>RS</th><th>高値比</th><th>6か月</th></tr>${cands||'<tr><td colspan="4" class="empty">なし</td></tr>'}</table></div>
-    ${lone?`<div class="sec">強いが連動する仲間がいない（注意）<small>${T.lone.length}銘柄</small></div><div class="m" style="font-size:12px">${lone}</div>`:''}
-  </div>
-  <div class="card"><h2>テーマ・ローテーション<span>3か月順・${T.themes.length}テーマ</span></h2>
-    <details class="x"><summary>読み方</summary><div>手作りの細かいテーマ（Yahooの細分類・事業内容のキーワード・代表銘柄で所属を決定、1銘柄が複数テーマに入ることあり）。順位の矢印は1か月前の3か月リターン順位からの変化。主導株＝RS85以上かつ200日線上。テーマの所属は現在の事業内容で決めているので、過去の検証には使っていない（後知恵になるため）。</div></details>
-    <div class="wrap"><table class="tight"><tr><th>テーマ</th><th>順位</th><th>1か月</th><th>3か月</th><th>高値から</th><th>主導</th></tr>${rot}</table></div></div>
-  <div class="card"><h2>連動群（自動検出）<span>上位15・全${T.groups.length}群</span></h2>
-    <details class="x"><summary>読み方</summary><div>直近120日の値動き（市場の動きを除いた分）が似ている銘柄を自動でまとめたもの。名前のないテーマや、業種をまたぐ物色の塊を見つけるため。テーマ名は所属銘柄の4割以上が同じテーマのときだけ付ける。設定（直近120日・まとめ方0.75・1群30銘柄まで）は18通りの比較で決めた：どの設定でも上位群の先導株は市場を上回り（120日で+3.4〜+6.5%）、この設定が前半・後半とも安定（+1.8%／+6.8%）。</div></details>
-    <div class="wrap"><table class="tight"><tr><th>連動群</th><th>1か月</th><th>3か月</th><th>高値から</th><th>主導</th></tr>${grp}</table></div></div>`;
+  <div class="card"><h2>テーマ判定 <span class="pill ${gate.some(x=>x.status==='合格')?'up':gate.length?'w':''}">${gate.length?`監視・合格 ${gate.length}`:'該当なし'}</span><span class="rt">細かいテーマ＋連動群</span></h2>
+    ${gateHtml}
+    ${fold('説明','米国版と同じ3条件。①着火＝等ウェイト指数が52週高値の3%以内かつ3か月+30%以上、②広がり＝RS85以上かつ200日線上の主導株3銘柄以上、③過熱でない＝200日線から+150%以内。監視＝3か月+20%以上・高値から10%以内・主導株3以上。連動群は5銘柄以上のものだけ表示（4銘柄の群は偶然の連動が混じりやすい）。テーマと同じ名前の連動群は、テーマの方に「連動群でも」と付けてまとめた。<br>検証（2018〜2026年・月末・120日後）：連動群で合格したグループの銘柄は大化け率10.5%（平常5%）、平均+7.7%（市場+4.2%）。ただし市場を上回ったのは49%で、当たり外れは大きい。')}</div>
+  <div class="card"><h2>テーマ・ローテーション <span class="rt">3か月順・${T.themes.length}テーマ</span></h2>
+    <table><tr><th>テーマ</th><th>1か月</th><th>3か月</th><th>高値から</th></tr>${rot}</table>
+    ${fold('説明','手作りの細かいテーマ（Yahooの細分類・事業内容のキーワード・代表銘柄で所属を決定、1銘柄が複数テーマに入ることあり）。順位の矢印は1か月前の3か月リターン順位からの変化。主導株＝RS85以上かつ200日線上。テーマの所属は現在の事業内容で決めているので、過去の検証には使っていない（後知恵になるため）。')}</div>
+  <div class="card"><h2>先導株候補 <span class="rt">${T.cands.length}銘柄</span></h2>
+    <table><tr><th>銘柄</th><th>RS</th><th>高値比</th><th>6か月</th></tr>${cands||'<tr><td colspan="4" class="empty">なし</td></tr>'}</table>
+    ${T.lone.length?`<details class="more"><summary>強いが連動する仲間がいない（注意）${T.lone.length}銘柄 ›</summary><div class="m">${T.lone.slice(0,12).map(r=>short(r.t)).join('<br>')}</div></details>`:''}
+    ${fold('説明','6か月リターン上位20%・52週高値の90%以上で、かつ「3か月の強さが上位30%の連動群」に入っている銘柄。検証（2018〜2026年・120日後）：大化け8.5%・大負け4.4%・市場比+5.2%（前半+1.9%・後半+6.9%）。同じ強さでも連動する仲間がいない銘柄は大負け8.6%・市場比−2.3%。33業種で絞った場合は市場比+2.3%。売買ルールではなく候補のふるい。')}</div>
+  <div class="card"><h2>連動群（自動検出） <span class="rt">上位15・全${T.groups.length}群</span></h2>
+    <table><tr><th>連動群</th><th>1か月</th><th>3か月</th><th>高値から</th></tr>${grp}</table>
+    ${fold('説明','直近120日の値動き（市場の動きを除いた分）が似ている銘柄を自動でまとめたもの。名前のないテーマや、業種をまたぐ物色の塊を見つけるため。テーマ名は所属銘柄の4割以上が同じテーマのときだけ付ける。設定（直近120日・まとめ方0.75・1群30銘柄まで）は18通りの比較で決めた：どの設定でも上位群の先導株は市場を上回り（120日で+3.4〜+6.5%）、この設定が前半・後半とも安定（+1.8%／+6.8%）。')}</div>`;
 }
 
 function sarLabel(r){
@@ -259,87 +296,90 @@ function card(r,kind){
   const pos=r.inside&&r.pos!=null?`HL→ライン ${Math.round(r.pos*100)}%`:(r.pivot_line?'ライン上':'構造なし');
   const extra=kind==='late'?`<span class="chip">${r.signal_date}のシグナル・そこから ${P(r.from_signal)}</span>`:'';
   const miss=r.missing?r.missing.map(m=>`<span class="chip r">${esc(m)}</span>`).join(''):'';
-  return `<div class="row ${kind}"><div class="h"><span>${nm(r.t)}</span><span>${Y(r.close)}</span></div>
+  return `<div class="item"><div class="h">${nm(r.t)}<span class="r">${Y(r.close)}</span></div>
   <div class="m">${sub(r.t)}・ランク ${r.tier}・RS189 ${r.rs189}・RS63 ${r.rs63??'—'}・売買代金 上位${100-r.dv}%・連続 ${r.streak??'—'}日</div>
   <div>${sarLabel(r)}<span class="chip">${pos}</span><span class="chip">UD比 ${r.udvr??'—'}</span>${extra}${miss}</div>
   <div class="m">損切り ${Y(r.stop)}（−8%）・買い増し ${Y(r.add)} / ${Y(r.add2)}・21EMA安値 ${Y(r.el21)}</div></div>`;
 }
 function renderSwing(){
-  const W=D.swing, on=D.regime.on;
-  const best=W.core.filter(r=>r.buyable&&on), wait=W.core.filter(r=>!r.buyable||!on);
+  const W=D.swing,on=D.regime.on;
+  const best=W.core.filter(r=>r.buyable&&on),wait=W.core.filter(r=>!r.buyable||!on);
   const late=W.late.filter(r=>r.buyable&&on);
-  const sec=(t,n,s)=>`<div class="sec">${t}<small>${n}件</small></div>${s}`;
+  const sec=(t,n,s)=>`<div class="sub">${t}<small>${n}件</small></div>${s}`;
+  const H=D.swing_hist,C=((D.pulse||{}).stats||{}).swing_count||{};
+  let hist='';
+  if(H){const n=H.selected.length,avg=a=>a.reduce((x,y)=>x+y,0)/a.length,s20=H.selected.slice(-20),sigDays=H.signal.filter(x=>x>0).length;
+    hist=`<div class="card"><h2>候補数の推移とTOPIX <span class="rt">直近${n}日</span></h2>
+    <div class="kp">
+      <div class="k"><div class="t">選定数（今日）</div><div class="v">${H.selected[n-1]}</div><div class="n">20日平均 ${avg(s20).toFixed(1)}</div></div>
+      <div class="k"><div class="t">本命相当（今日）</div><div class="v">${H.signal[n-1]}</div><div class="n">${n}日で出た日 ${sigDays}日</div></div>
+      <div class="k"><div class="t">流動性ユニバース</div><div class="v">${H.universe[n-1]}</div><div class="n">200円・5億円以上</div></div>
+    </div>
+    <div class="sub">選定数</div>${chart([{v:H.selected,c:'#17703f'}],{dates:[md(H.dates[0]),md(H.dates.at(-1))],fmt:v=>v,lo:0,h:90})}
+    <div class="sub">TOPIX連動ETF</div>${chart([{v:H.topix}],{dates:[md(H.dates[0]),md(H.dates.at(-1))],fmt:v=>v.toFixed(0),h:90})}
+    ${fold('説明',`選定条件を満たした銘柄数と、タイミング条件までそろった数（本命相当）。${esc(C.period||'')}の検証：選定数の平均${C.avg_selected??'—'}・最大${C.max_selected??'—'}、ゼロの日${C.zero_days_pct??'—'}%。本命相当が1つ以上出た日は${C.signal_days_pct??'—'}%。選定数はTOPIX連動ETFの過去3か月の動きと連動する（相関${C.corr_past63??'—'}）が、その後3か月とはほぼ無関係（相関${C.corr_next63??'—'}）。選定ゼロの日のその後60日は平均${P((C.zero_next60||{}).avg)}・上昇${R((C.zero_next60||{}).win)}で、候補が少ないことは下落の合図にならなかった。月末の候補数とその後60日の順位相関は${((C.long||{}).monthly_rank_corr_next60)??'—'}。今の相場の温度を見る計器で、先行指標ではない。`)}
+  </div>`;}
   $('#swing').innerHTML=`
-  <div class="card"><h2>スイング候補<span>流動性ユニバース ${W.universe}銘柄・選定 ${W.selected}</span></h2>
-    <div class="bar off"><b>検証NG・参考表示のみ</b>　米国ルールのままだと日本株では優位性なし（2018年1月〜2026年11月：年率+0.3%・最大DD−33.5%、TOPIX連動ETF保有は+11.1%・−32.7%）。売買には使わない</div>
-    ${on?'<div class="bar on">地合いOK</div>':'<div class="bar off"><b>地合い：新規停止</b></div>'}
-    <details class="x"><summary>読み方</summary><div>米国版の新ルールをそのまま移植。選定＝トレンドテンプレート・50日平均売買代金が上位5%・189日リターンが上位10%（株価${D.params.min_price}円以上かつ50日平均売買代金${D.params.min_dv/1e8}億円以上の中で）。タイミング＝値幅収縮（10日/50日≦0.9）・出来高減（5日/50日≦0.9）・当日+3%未満・前日+3%以下・UD比1.4未満。本命＝それに加えて週足SARが上向きで、HL→ラインの下半分にいないもの。<b>日本株での検証はまだ</b>なので、閾値（円建ての流動性条件を含む）は仮置き。</div></details>
+  <div class="card"><h2>スイング候補 <span class="pill dn">検証NG・参考のみ</span><span class="rt">ユニバース${W.universe}・選定${W.selected}</span></h2>
+    <div class="inset">米国ルールのままだと日本株では優位性なし（2018年1月〜2026年11月：年率+0.3%・最大DD−33.5%、TOPIX連動ETF保有は+11.1%・−32.7%）。売買には使わない。地合い：<b class="${on?'up':'dn'}">${on?'OK':'新規停止'}</b></div>
     ${sec('本命',best.length,best.map(r=>card(r,'')).join('')||'<div class="empty">本日の本命なし</div>')}
     ${sec('まだ入れる',late.length,late.map(r=>card(r,'late')).join('')||'<div class="empty">なし</div>')}
-    ${wait.length?sec('条件はそろったが買わない',wait.length,wait.map(r=>card(r,'wait')).join('')):''}
-    ${sec('次の候補',W.watch_total,W.watch.map(r=>card(r,'w')).join('')||'<div class="empty">なし</div>')}
-  </div>
-  ${(()=>{const H=D.swing_hist,C=((D.pulse||{}).stats||{}).swing_count||{};if(!H)return '';
-    const n=H.selected.length,avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
-    const s20=H.selected.slice(-20),sigDays=H.signal.filter(x=>x>0).length;
-    return `<div class="card"><h2>候補数の推移とTOPIX<span>直近${n}日</span></h2>
-    <details class="x"><summary>読み方</summary><div>選定条件を満たした銘柄数（本命・まだ入れる・次の候補の合計の母集団）と、タイミング条件までそろった数（本命相当）。${esc(C.period||'')}の検証：選定数の平均${C.avg_selected??'—'}・最大${C.max_selected??'—'}、ゼロの日${C.zero_days_pct??'—'}%。本命相当が1つ以上出た日は${C.signal_days_pct??'—'}%。選定数はTOPIX連動ETFの過去3か月の動きと連動する（相関${C.corr_past63??'—'}）が、その後3か月とはほぼ無関係（相関${C.corr_next63??'—'}）。選定ゼロの日のその後60日のTOPIX連動ETFは平均${P((C.zero_next60||{}).avg)}・上昇${R((C.zero_next60||{}).win)}で、候補が少ないことは下落の合図にならなかった。2003年まで延ばしても同じで、月末の候補数とその後60日の順位相関は${((C.long||{}).monthly_rank_corr_next60)??'—'}。高値圏で候補数が半減した局面（${(((C.long||{}).divergence)||{}).episodes??'—'}回）のその後60日は平均${P((((C.long||{}).divergence)||{}).next60_avg)}と弱めだが、回数が少なく偶然と区別できない（p=${(((C.long||{}).divergence)||{}).p??'—'}）。大きな天井の前に候補数がピークを付けたのは平均${(((C.long||{}).peak_lead_days)||{}).before_tops??'—'}日前で、高値圏の適当な日（${(((C.long||{}).peak_lead_days)||{}).random_near_high??'—'}日前）と変わらない。今の相場の温度を見る計器で、先行指標ではない。</div></details>
-    <div class="grid">
-      <div class="kpi"><span>選定数（今日）</span><b>${H.selected[n-1]}</b><i class="mut">直近20日の平均 ${avg(s20).toFixed(1)}・250日平均 ${avg(H.selected).toFixed(1)}</i></div>
-      <div class="kpi"><span>本命相当（今日）</span><b>${H.signal[n-1]}</b><i class="mut">直近${n}日で出た日 ${sigDays}日</i></div>
-      <div class="kpi"><span>流動性ユニバース</span><b>${H.universe[n-1]}</b><i class="mut">株価200円・売買代金5億円以上</i></div>
-    </div>
-    <div class="sec">選定数</div>${line([H.selected],{dates:H.dates,refLabel:'',fmt:v=>v,colors:['#23824d']})}
-    <div class="sec">TOPIX連動ETF</div>${line([H.topix],{dates:H.dates,refLabel:'',fmt:Y})}
-  </div>`})()}`;
+    ${wait.length?`<details class="more"><summary>条件はそろったが買わない（${wait.length}） ›</summary>${wait.map(r=>card(r,'wait')).join('')}</details>`:''}
+    <details class="more"><summary>次の候補（${W.watch_total}） ›</summary>${W.watch.map(r=>card(r,'w')).join('')||'<div class="empty">なし</div>'}</details>
+    ${fold('説明',`米国版の新ルールをそのまま移植。選定＝トレンドテンプレート・50日平均売買代金が上位5%・189日リターンが上位10%（株価${D.params.min_price}円以上かつ50日平均売買代金${D.params.min_dv/1e8}億円以上の中で）。タイミング＝値幅収縮（10日/50日≦0.9）・出来高減（5日/50日≦0.9）・当日+3%未満・前日+3%以下・UD比1.4未満。本命＝それに加えて週足SARが上向きで、HL→ラインの下半分にいないもの。`)}
+  </div>${hist}`;
 }
 function renderLead(){
   const L=D.rs_leaders;
-  $('#lead').innerHTML=`<div class="card"><h2>RSリーダー<span>TT8条件通過・売買代金1億円以上</span></h2>
-  <details class="x"><summary>読み方</summary><div>トレンドテンプレート8条件をすべて満たす銘柄をRS（全銘柄内の順位、1〜99）順に最大40件。</div></details>
-  <div class="wrap"><table><tr><th>銘柄</th><th>RS</th><th>終値</th><th>高値から</th><th>代金(億)</th></tr>
-  ${L.map(r=>`<tr><td>${nm(r.t)}<div class="mut" style="font-size:11px">${sub(r.t)}</div></td><td>${r.rs}</td><td>${Y(r.close)}</td><td>${P(r.from_high)}</td><td>${r.dv50}</td></tr>`).join('')}
-  </table></div></div>`;
+  $('#lead').innerHTML=`<div class="card"><h2>RSリーダー <span class="rt">TT8条件通過・${L.length}銘柄</span></h2>
+  <table><tr><th>銘柄</th><th>RS</th><th>高値から</th><th>代金(億)</th></tr>
+  ${L.map(r=>`<tr><td>${nm(r.t)}<span class="s">${sub(r.t)}・${Y(r.close)}円</span></td><td>${r.rs}</td><td>${P(r.from_high)}</td><td>${r.dv50}</td></tr>`).join('')}
+  </table>${fold('説明','トレンドテンプレート8条件をすべて満たし、売買代金1億円以上の銘柄をRS（全銘柄内の順位、1〜99）順に最大40件。')}</div>`;
 }
 const NST={'過熱':['#fbe3cf','#9a4a0c'],'浸透':['#d7efdf','#1d6b3c'],'芽生え':['#e8f4dc','#4b7a1f'],'疑い':['#f6ecc9','#7a5b0b'],'休眠':['#ecebe7','#5a5850'],'崩壊':['#f7d9d6','#9b2c22']};
 const NORD={'過熱':0,'浸透':1,'芽生え':2,'疑い':3,'休眠':4,'崩壊':5};
 const HZ=[['1D','今日'],['1W','1週'],['1M','1か月'],['1Q','四半期'],['1Y','1年'],['3Y','3年']];
-const nbadge=(s,since)=>s?`<span class="nst" style="background:${NST[s][0]};color:${NST[s][1]}">${s}</span>${since?`<br><span class="mut" style="font-size:10px">${since.slice(5).replace('-','/')}〜</span>`:''}`:'—';
-const hc=v=>{if(v==null)return '<td class="mut">—</td>';const a=Math.min(Math.abs(v)/.25,1)*.55;return `<td style="background:${v>0?`rgba(35,130,77,${a.toFixed(2)})`:`rgba(196,61,48,${a.toFixed(2)})`}">${P(v)}</td>`};
+const nb=s=>s?`<span class="nst" style="background:${NST[s][0]};color:${NST[s][1]}">${s}</span>`:'—';
+const hc=v=>{if(v==null)return '<td class="mut">—</td>';const a=Math.min(Math.abs(v)/.25,1)*.5;return `<td style="background:${v>0?`rgba(23,112,63,${a.toFixed(2)})`:`rgba(179,54,44,${a.toFixed(2)})`}">${P(v)}</td>`};
 function renderNarr(){
   const N=D.narrative;
   if(!N){$('#narr').innerHTML='<div class="card"><div class="empty">物語のデータはまだありません（次の更新で表示）。</div></div>';return;}
-  const st=N.study||{}, f=k=>st[k]?`${P(st[k][0])}／${R(st[k][1])}`:'—';
+  const st=N.study||{},f=k=>st[k]?`${P(st[k][0])}／${R(st[k][1])}`:'—';
   const rows=[...N.narratives].sort((a,b)=>(NORD[a.stage]-NORD[b.stage])||((b.rel['1Q']??-9)-(a.rel['1Q']??-9)));
   const L=N.leaders||{};
-  const lag=N.build_session&&N.session<N.build_session?`<div class="bar off">物語のデータは${N.session}時点（当日分の取得待ち）。</div>`:'';
+  const lag=N.build_session&&N.session<N.build_session?`<div class="inset">物語のデータは${N.session}時点（当日分の取得待ち）。</div>`:'';
   const log=[...(N.log||[])].reverse().slice(0,30);
   const res=(e,h)=>{const v=(e.after||{})[h];if(v==null)return '<td class="mut">待ち</td>';const m=e.expect?(v*e.expect>0?' <b class="up">○</b>':' <b class="dn">×</b>'):'';return `<td>${P(v)}${m}</td>`};
-  const judged=(N.log||[]).filter(e=>e.expect&&(e.after||{})['63']!=null), ok=judged.filter(e=>e.after['63']*e.expect>0).length;
+  const judged=(N.log||[]).filter(e=>e.expect&&(e.after||{})['63']!=null),ok=judged.filter(e=>e.after['63']*e.expect>0).length;
+  const upN=rows.filter(n=>n.stage==='浸透'||n.stage==='過熱').length;
   $('#narr').innerHTML=`${lag}
-  <div class="card"><h2>時間軸ごとの主役と不振<span>${N.session} 引け・TOPIX比</span></h2>
-    <details class="x"><summary>読み方</summary><div>物語ごとの構成銘柄を等ウェイトで束ね、TOPIX連動ETF（1306）に対する相対騰落率で並べた主役と不振。今日・1週・1か月・四半期・1年・3年の6つの時間軸で、毎日同じ物差しを当てる（ニュースで書き換えない）。業種はTOPIX-17業種ETFの相対騰落率。売買の推奨ではありません。</div></details>
+  <div class="card"><h2>物語のステージ <span class="pill ${upN?'up':''}">浸透・過熱 ${upN}／${rows.length}本</span></h2>
+    <table><tr><th>物語</th><th style="text-align:center">段階</th><th>1か月</th><th>四半期</th></tr>
+    ${rows.map(n=>`<tr><td>${esc(n.name.replace(/^日本\s*/,''))}<span class="s">${n.since?md(n.since)+'〜':''}</span></td><td style="text-align:center">${nb(n.stage)}</td><td class="${cls(n.rel['1M'])}">${P(n.rel['1M'])}</td><td class="${cls(n.rel['1Q'])}">${P(n.rel['1Q'])}</td></tr>`).join('')}</table>
+    <details class="more"><summary>6つの時間軸で見る ›</summary><div class="wrap stk"><table class="hm"><tr><th>物語</th>${HZ.map(([,l])=>`<th>${l}</th>`).join('')}</tr>
+    ${rows.map(n=>`<tr><td>${esc(n.name.replace(/^日本\s*/,''))}</td>${HZ.map(([h])=>hc(n.rel[h])).join('')}</tr>`).join('')}</table></div></details>
+    <div class="inset">浸透だった日の63日後のTOPIX比：<b>中央値${st['浸透']?P(st['浸透'][0]):'—'}・上回り${st['浸透']?R(st['浸透'][1]):'—'}</b>（全日 ${f('全日')}、2016年〜）</div>
+    ${fold('説明',`数字はTOPIXに対する相対騰落率。ステージは値動きだけで決め、新しい段階が3営業日続いたときだけ切り替える。芽生え＝1年では負けていたが3か月で相対的に上向き・50日線上。浸透＝上向きの200日線の上で6か月・1年とも相対で勝っている。過熱＝200日線からの上離れが自分の年間の値動きの幅を超えた。疑い＝1年では勝っているのに50日線を割り、1か月で相対的に負けている。崩壊＝下向きの200日線の下で6か月相対的に負けている。休眠＝それ以外。<br>2016〜2026年の検証（63営業日後の相対騰落率の中央値／上回った割合）：過熱 ${f('過熱')}、浸透 ${f('浸透')}、芽生え ${f('芽生え')}、疑い ${f('疑い')}、休眠 ${f('休眠')}、崩壊 ${f('崩壊')}（全日 ${f('全日')}）。ステージは目線を固定するための分類で、売買のタイミングではない。構成銘柄は今日の選定（のちに消えた銘柄は含まない）。`)}</div>
+  <div class="card"><h2>時間軸ごとの主役と不振 <span class="rt">TOPIX比</span></h2>
     <div>${(N.indices||[]).map(i=>`<span class="chip">${esc(i.name)} <span class="${cls(i.abs['1D'])}">${P(i.abs['1D'])}</span>／1か月 <span class="${cls(i.abs['1M'])}">${P(i.abs['1M'])}</span></span>`).join('')}</div>
-    <ul class="hz">${HZ.filter(([h])=>L[h]&&L[h].top.length).map(([h,l])=>`<li><b>${l}</b>主役：${L[h].top.map(esc).join('・')}<br><span class="mut">不振：${L[h].bottom.map(esc).join('・')}｜業種上位：${(L[h].sec_top||[]).map(esc).join('・')}／下位：${(L[h].sec_bottom||[]).map(esc).join('・')}</span></li>`).join('')}</ul></div>
-  <div class="card"><h2>物語のステージ（台帳）<span>浸透・過熱 ${rows.filter(n=>n.stage==='浸透'||n.stage==='過熱').length}／${rows.length}本</span></h2>
-    <details class="x"><summary>読み方</summary><div>数字はTOPIXに対する相対騰落率。ステージは値動きだけで決め、新しい段階が3営業日続いたときだけ切り替える。芽生え＝1年では負けていたが3か月で相対的に上向き・50日線上。浸透＝上向きの200日線の上で6か月・1年とも相対で勝っている。過熱＝200日線からの上離れが自分の年間の値動きの幅を超えた。疑い＝1年では勝っているのに50日線を割り、1か月で相対的に負けている。崩壊＝下向きの200日線の下で6か月相対的に負けている。休眠＝それ以外。<br>2016〜2026年の検証（日本株、63営業日後の相対騰落率の中央値／上回った割合）：過熱 ${f('過熱')}、浸透 ${f('浸透')}、芽生え ${f('芽生え')}、疑い ${f('疑い')}、休眠 ${f('休眠')}、崩壊 ${f('崩壊')}（全日 ${f('全日')}）。日本株では浸透の差がいちばんはっきりし、崩壊は米国ほど負けやすくない。物語の中だけで比べると差は小さく、ステージは目線を固定するための分類で、売買のタイミングではない。構成銘柄は今日の選定（のちに消えた銘柄は含まない）。</div></details>
-    <div class="wrap"><table class="tight"><tr><th>物語</th><th style="text-align:center">ステージ</th>${HZ.map(([,l])=>`<th>${l}</th>`).join('')}</tr>
-    ${rows.map(n=>`<tr><td>${esc(n.name)}</td><td style="text-align:center">${nbadge(n.stage,n.since)}</td>${HZ.map(([h])=>hc(n.rel[h])).join('')}</tr>`).join('')}</table></div></div>
-  <div class="card"><h2>セクター・ローテーション（時間軸別）<span>TOPIX-17・1か月順</span></h2>
-    <details class="x"><summary>読み方</summary><div>業種ETFのTOPIXに対する相対騰落率。短い時間軸だけ強い業種は一時的な避難先、四半期・1年でも強い業種は流れの本流、と見分ける。売買の推奨ではありません。</div></details>
-    <div class="wrap"><table class="tight"><tr><th>業種</th>${HZ.map(([,l])=>`<th>${l}</th>`).join('')}</tr>
-    ${[...(N.sectors||[])].sort((a,b)=>(b.rel['1M']??-9)-(a.rel['1M']??-9)).map(s=>`<tr><td>${esc(s.name)}</td>${HZ.map(([h])=>hc(s.rel[h])).join('')}</tr>`).join('')}</table></div></div>
-  <div class="card"><h2>ステージ変化の記録<span>${(N.log||[]).length}件（${(N.started||'').slice(5).replace('-','/')}〜）</span></h2>
-    <details class="x"><summary>読み方</summary><div>その日に表示したステージの変化を、あとから書き換えずに残す記録（外れも消さない）。21日後・63日後のTOPIX比の騰落率を自動で書き込む。○×は検証で裏付けのある向き（浸透・過熱→上回る、崩壊→下回る）だけに付ける。</div></details>
-    ${log.length?`<div class="wrap"><table class="tight"><tr><th>日付</th><th style="text-align:left">物語</th><th style="text-align:center">変化</th><th>21日後</th><th>63日後</th></tr>${log.map(e=>`<tr><td>${e.session.slice(5).replace('-','/')}</td><td style="text-align:left;white-space:normal">${esc(e.name)}</td><td style="text-align:center">${nbadge(e.from)}→${nbadge(e.to)}</td>${res(e,'21')}${res(e,'63')}</tr>`).join('')}</table></div>`:'<div class="empty">記録はこれから。ステージが変わった日に自動で追加されます。</div>'}
-    ${judged.length?`<div class="m mut" style="font-size:12px">答え合わせ（63日後）：${ok}／${judged.length}件が想定どおり。</div>`:''}
-    <div class="sec">note無料部分用<small>ステージが変わったことだけ</small></div>
-    <textarea class="cp" id="nvt" readonly>${esc(N.note_text||'')}</textarea>
-    <button class="cpb" onclick="const t=$('#nvt');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')};this.textContent='コピーしました'">コピー</button></div>`;
+    <dl class="hz">${HZ.filter(([h])=>L[h]&&L[h].top.length).map(([h,l])=>`<dt>${l}</dt><dd><span class="up">主役</span> ${L[h].top.map(esc).join('・')}<br><span class="dn">不振</span> <span class="mut">${L[h].bottom.map(esc).join('・')}</span></dd>`).join('')}</dl>
+    ${fold('説明','物語ごとの構成銘柄を等ウェイトで束ね、TOPIX連動ETF（1306）に対する相対騰落率で並べた主役と不振。今日・1週・1か月・四半期・1年・3年の6つの時間軸で、毎日同じ物差しを当てる（ニュースで書き換えない）。')}</div>
+  <div class="card"><h2>セクター・ローテーション <span class="rt">TOPIX-17・1か月順</span></h2>
+    <div class="wrap stk"><table class="hm"><tr><th>業種</th>${HZ.map(([,l])=>`<th>${l}</th>`).join('')}</tr>
+    ${[...(N.sectors||[])].sort((a,b)=>(b.rel['1M']??-9)-(a.rel['1M']??-9)).map(s=>`<tr><td>${esc(s.name)}</td>${HZ.map(([h])=>hc(s.rel[h])).join('')}</tr>`).join('')}</table></div>
+    ${fold('説明','業種ETFのTOPIXに対する相対騰落率。表は横に動かせる。短い時間軸だけ強い業種は一時的な避難先、四半期・1年でも強い業種は流れの本流、と見分ける。')}</div>
+  <div class="card"><h2>ステージ変化の記録 <span class="rt">${(N.log||[]).length}件（${md(N.started)}〜）</span></h2>
+    ${judged.length?`<div class="inset">答え合わせ（63日後）：<b>${ok}／${judged.length}件</b>が想定どおり。</div>`:''}
+    ${log.length?`<table><tr><th>日付・物語</th><th style="text-align:center">変化</th><th>21日後</th><th>63日後</th></tr>${log.map(e=>`<tr><td>${esc(e.name.replace(/^日本\s*/,''))}<span class="s">${md(e.session)}</span></td><td style="text-align:center">${nb(e.from)}<span class="mut"> → </span>${nb(e.to)}</td>${res(e,'21')}${res(e,'63')}</tr>`).join('')}</table>`:'<div class="empty">記録はこれから。ステージが変わった日に自動で追加されます。</div>'}
+    <details class="more"><summary>note無料部分用の文章 ›</summary>
+      <textarea class="cp" id="nvt" readonly>${esc(N.note_text||'')}</textarea>
+      <button class="cpb" onclick="const t=$('#nvt');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')};this.textContent='コピーしました'">コピー</button></details>
+    ${fold('説明','その日に表示したステージの変化を、あとから書き換えずに残す記録（外れも消さない）。21日後・63日後のTOPIX比の騰落率を自動で書き込む。○×は検証で裏付けのある向き（浸透・過熱→上回る、崩壊→下回る）だけに付ける。')}</div>`;
 }
 fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
-  D=d;$('#asof').textContent=d.session+' 引け';
-  renderMkt();renderTheme();try{renderNarr()}catch(e){$('#narr').innerHTML='<div class="card"><div class="empty">物語の表示に失敗しました。</div></div>'}renderSec();renderSwing();renderLead();
+  D=d;$('#asof').textContent='分析基準日 '+d.session+' 引け';
+  for(const [f,id] of [[renderMkt,'mkt'],[renderSec,'sec'],[renderTheme,'theme'],[renderNarr,'narr'],[renderLead,'lead'],[renderSwing,'swing']]){
+    try{f()}catch(e){$('#'+id).innerHTML=`<div class="card"><div class="empty">表示に失敗しました：${esc(e.message)}</div></div>`}}
   let t=location.hash.slice(1);
   try{t=t||localStorage.getItem('jpTab')}catch(e){}
   if(t)document.querySelector(`#nav button[data-t="${t}"]`)?.click();
