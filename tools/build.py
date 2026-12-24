@@ -567,7 +567,11 @@ def main():
         for t, x in mk.items():
             lookup[t]["mg"] = x
         if res is None:
-            raise FileNotFoundError("daily margin files")
+            old = ROOT / "stocks.json"
+            for t, x in (json.loads(old.read_text(encoding="utf-8")) if old.exists() else {}).items():
+                if t in lookup and x.get("mg"):
+                    lookup[t]["mg"] = x["mg"]
+            raise FileNotFoundError("a daily margin file from about four weeks ago")
         return res
 
     part("margin_stock", per_stock)

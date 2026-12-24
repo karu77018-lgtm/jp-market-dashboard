@@ -116,6 +116,8 @@ def stocks(j, mdir, c, v, live, uni):
     days = sorted(files)
     end = days[-1]
     base = min((x for x in days if x < end), key=lambda x: abs((end - x).days - 28))
+    if (end - base).days < 20:  # without a file from about four weeks ago the change columns would mean something else
+        return None, {}
     rd = lambda x: pd.read_csv(files[x], dtype={"code": str}).assign(t=lambda q: q.code.str[:4] + ".T").drop_duplicates("t").set_index("t")  # noqa: E731
     A, B = rd(end), rd(base)
     pdf = j / f"{end:%Y%m%d}_mtall.pdf"
