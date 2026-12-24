@@ -171,3 +171,58 @@ def compute(c, h, l, v, uni, refs, themes_of, rs, tt_n):
                      "w": [None if pd.isna(q) else int(round((q - a) / (b - a) * 99)) if b > a else 50 for q in s]}
     out["names_used"] = live
     return out, stocks
+
+
+def macro(refs, d, y):
+    """JGB yields (Ministry of Finance), yen, and realized volatility of the Nikkei computed here."""
+    y = y[y.index <= d[-1]]
+    t = y.iloc[-252:]
+    n = refs["^N225"].reindex(d).ffill()
+    rv = (np.log(n / n.shift(1)).rolling(20).std() * np.sqrt(245) * 100).dropna()
+    r = rv.iloc[-252:]
+    chg = lambda k, n: _f(y[k].iloc[-1] - y[k].iloc[-1 - n], 3)  # noqa: E731
+    return {"date": str(y.index[-1].date()), "y": {k: {"v": _f(y[k].iloc[-1], 3), "d5": chg(k, 5), "d21": chg(k, 21), "d252": chg(k, 245)} for k in y},
+            "dates": [str(x.date()) for x in t.index], "y2": _l(t["2年"], 3), "y10": _l(t["10年"], 3), "spread": _l(t["10年"] - t["2年"], 3),
+            "rv": {"dates": [str(x.date()) for x in r.index], "v": _l(r, 1), "pct": _f((r <= r.iloc[-1]).mean(), 3), "d5": _f(r.iloc[-1] - r.iloc[-6], 1)}}
+
+
+def candles(P, syms, n=90):
+    """Last n daily bars for the names shown on the page, scaled to 0-999 to stay small (the axis range travels along)."""
+    out = {}
+    d = P["close"].index[-n:]
+    for t in syms:
+        o, h, l, c = (P[k][t].loc[d].ffill() for k in ("open", "high", "low", "close"))
+        m, v = P["close"][t].ffill().rolling(50).mean().loc[d], P["volume"][t].loc[d].fillna(0)
+        if c.isna().any() or h.isna().any():
+            continue
+        a, b = min(l.min(), m.min()), max(h.max(), m.max())
+        if not b > a:
+            continue
+        q = lambda s: [None if pd.isna(x) else int(round((x - a) / (b - a) * 999)) for x in s]  # noqa: E731
+        vm = v.max() or 1
+        out[t] = {"a": _f(a, 2), "b": _f(b, 2), "o": q(o), "h": q(h), "l": q(l), "c": q(c), "m": q(m), "v": [int(x / vm * 99) for x in v]}
+    return {"dates": [str(x.date()) for x in d], "s": out}
+
+
+def track(raw):
+    """Aggregate of the scored paper trades (no tickers)."""
+    t = pd.DataFrame(raw["trades"])
+    day = t.groupby("date").pct.agg(["mean", "sum", "count"])
+    g = lambda x: {"n": int(len(x)), "win": int((x.pct > 0).sum()), "avg": _f(x.pct.mean(), 2), "sum": _f(x.pct.sum(), 2)}  # noqa: E731
+    return {"from": t.date.min(), "to": raw["to"], "all": g(t), "side": {k: g(x) for k, x in t.groupby("side")}, "cond": {k: g(x) for k, x in t.groupby("cond")},
+            "best": _f(t.pct.max(), 2), "worst": _f(t.pct.min(), 2),
+            "days": [{"date": k, "avg": _f(r["mean"], 2), "n": int(r["count"])} for k, r in day.iterrows()], "cum": _l(day["mean"].cumsum(), 2)}
+
+
+def panic_check(hist, close):
+    """All-out-selling days in the shown window: TOPIX ETF five sessions later (overlapping days)."""
+    s = close.dropna()
+    s = close.loc[s.index[0]:s.index[-1]].ffill()
+    rows = []
+    for x, p in zip(hist["dates"], hist["panic"]):
+        x = pd.Timestamp(x)
+        if p is None or p < .05 or x not in s.index:
+            continue
+        i = s.index.get_loc(x)
+        rows.append({"date": str(x.date()), "r": _f(s.iloc[i + 5] / s.iloc[i] - 1) if i + 5 < len(s) else None})
+    return rows

@@ -541,6 +541,40 @@ def main():
                                      theme_membership(stocks, info), rs, tt_n)
     out["ext"] = ext
 
+    # ---------------- blue map / stages / margin / rates / track record. A part without its source keeps the last build's data.
+    import margin
+    import trend_stage
+    prev = json.loads((ROOT / "data.json").read_text(encoding="utf-8")) if (ROOT / "data.json").exists() else {}
+
+    def part(name, fn):
+        try:
+            out[name] = fn()
+        except Exception as exc:  # noqa: BLE001
+            print("kept previous:", name, repr(exc)[:160])
+            out[name] = prev.get(name)
+
+    live = [t for t in ext["names_used"]]
+    color, stage, each = trend_stage.compute(cs, hs, ls, live, uni, theme_membership(stocks, info), c[REGIME_SYM], psar_flags)
+    out["color"], out["stage"] = color, stage
+    for t, x in each.items():
+        lookup[t]["cs"] = x
+    J = CACHE / "jpx"
+    part("margin", lambda: margin.market(J, c["^N225"].ffill() if not (CACHE / "idxmax.parquet").exists() else
+                                         c["^N225"].combine_first(pd.read_parquet(CACHE / "idxmax.parquet")["^N225"]).ffill()))
+
+    def per_stock():
+        res, mk = margin.stocks(J, CACHE / "margin", cs, vs, live, uni)
+        for t, x in mk.items():
+            lookup[t]["mg"] = x
+        if res is None:
+            raise FileNotFoundError("daily margin files")
+        return res
+
+    part("margin_stock", per_stock)
+    part("macro", lambda: market_ext.macro({"^N225": c["^N225"]}, c.index, margin.yields(J)))
+    part("track", lambda: market_ext.track(json.loads((CACHE / "track.json").read_text())))
+    out["panic_check"] = market_ext.panic_check(out["pulse"]["hist"], c[REGIME_SYM])
+
     # ---------------- names
     shown = {r["t"] for k in ("core", "late", "watch") for r in out["swing"][k]}
     shown |= set(T["names_extra"])
@@ -577,6 +611,13 @@ def main():
         return x
 
     (site / "data.json").write_text(json.dumps(clean(out), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    show = {r["t"] for k in ext["rs"] for r in ext["rs"][k]} | {r["t"] for r in ext["cross"]["rows"] + ext["run"]}
+    show |= {x[0] for k in ext["movers"] for d in ("up", "dn") for x in ext["movers"][k][d]} | {r["t"] for r in out["rs_leaders"][:20]}
+    show |= {r["t"] for k in ("bnf", "quiet") for r in out["pulse"][k]} | {r["t"] for r in out["theme"]["cands"]} | set(color["in"]) | set(color["out"])
+    show |= {r["t"] for k in ("heavy", "light", "pile", "short") for r in (out["margin_stock"] or {}).get(k, [])}
+    show |= set((cs * vs)[live].iloc[-50:].mean().nlargest(100).index)
+    cd = market_ext.candles(P, [s for s in ("^N225", "1306.T", "2516.T") if s in c.columns] + sorted(show))
+    (site / "charts.json").write_text(json.dumps(clean(cd), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (site / "stocks.json").write_text(json.dumps(clean(lookup), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("session", out["session"], "regime", regime_on, "core", len(core), "late", len(late), "watch", len(watch),
           "liquid", out["swing"]["universe"], "sectors", len(sectors), "tt", out["breadth"]["all"]["tt"])

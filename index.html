@@ -95,6 +95,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--tab);outline-of
 .prow{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 3.2em 3.8em;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #e9e6de;font-size:12.5px;font-variant-numeric:tabular-nums}.prow>:nth-child(n+3){text-align:right}
 dialog{border:0;border-radius:18px;padding:0;width:min(560px,calc(100vw - 24px));max-height:88vh;background:var(--card);color:var(--ink)}dialog::backdrop{background:rgba(27,29,28,.45)}
 dialog .in{padding:18px}dialog h3{margin:0;font-size:18px;line-height:1.35}dialog .cl{float:right;border:1px solid var(--line2);background:#fff;border-radius:9px;padding:8px 13px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.bar{display:flex;height:16px;border-radius:5px;overflow:hidden;background:#e6e3da}.bar i{display:block;height:100%}
+.brow{display:grid;grid-template-columns:minmax(0,1fr) 1.15fr 3.2em;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #e9e6de;font-size:12.5px;font-variant-numeric:tabular-nums}.brow>:last-child{text-align:right;font-weight:800}.brow b small{display:block;color:var(--sub);font-weight:500;font-size:11px}
+.stg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stg>div{border-radius:11px;padding:10px 12px}.stg b{font-size:22px;font-variant-numeric:tabular-nums}.stg small{display:block;font-size:11.5px;line-height:1.5}
+.tks{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tks .tk{background:#fff;border:1px solid var(--line2);border-radius:8px;padding:6px 9px;font-size:12px;font-weight:700;text-decoration:none;max-width:100%}
 </style>
 </head>
 <body>
@@ -105,19 +109,25 @@ dialog .in{padding:18px}dialog h3{margin:0;font-size:18px;line-height:1.35}dialo
 <nav><div class="in" id="nav">
   <button data-t="today" class="on">今日</button>
   <button data-t="mkt">相場</button>
+  <button data-t="mgn">信用残</button>
+  <button data-t="blue">青・ステージ</button>
   <button data-t="sec">業種</button>
   <button data-t="theme">テーマ</button>
   <button data-t="narr">物語</button>
   <button data-t="lead">銘柄</button>
+  <button data-t="rec">成績</button>
   <button data-t="swing">スイング（参考）</button>
 </div></nav>
 <main>
 <section id="today" class="on"></section>
 <section id="mkt"></section>
+<section id="mgn"></section>
+<section id="blue"></section>
 <section id="sec"></section>
 <section id="theme"></section>
 <section id="narr"></section>
 <section id="lead"></section>
+<section id="rec"></section>
 <section id="swing"></section>
 <p class="foot">自分用の分析メモ。売買の推奨ではありません。データは日足（引け後更新）。過去検証は現在上場している銘柄だけで計算しています。</p>
 </main>
@@ -466,7 +476,7 @@ function renderExt(){
   // 銘柄
   const rsT=k=>`<table><tr><th>銘柄</th><th>RS</th><th>騰落</th></tr>${E.rs[k].map(r=>`<tr><td>${nm(r.t)}<span class="s">${sub(r.t)}</span></td><td>${r.rs}</td><td class="${cls(r.r)}">${P(r.r,0)}</td></tr>`).join('')}</table>`;
   const RC={加速:'g',失速:'r'};
-  add('lead',`<div class="card"><h2>銘柄検索</h2><input class="q" id="q" type="search" placeholder="コード・銘柄名（例 7203、トヨタ）" aria-label="銘柄検索" autocomplete="off"><div id="qr"></div>${fold('対象','売買代金上位900銘柄。どの画面でも、下線つきの銘柄名を押すと同じカードが開く。')}</div>
+  add('lead',`<div class="card"><h2>銘柄検索</h2><input class="q" id="q" type="search" placeholder="コード・銘柄名（例 7203、トヨタ）" aria-label="銘柄検索" autocomplete="off"><div id="qr"></div>${fold('対象','売買代金上位900銘柄。どの画面でも、銘柄名を押すと同じカードが開く。日足のローソク足は、画面に載っている銘柄だけに出る。')}</div>
   <div class="card"><h2>期間別の強い銘柄 <span class="rt">上位15</span></h2>${SG('rs',[['21','1か月'],['63','3か月'],['126','6か月'],['189','9か月']],'63')}<div id="rsT">${rsT('63')}</div>${fold('読み方','流動性上位900の中での騰落率の順位（0〜100）。強さの順位であって、買いの合図ではない。')}</div>
   <div class="card"><h2>3つの期間でそろって強い <span class="rt">${E.cross.n}銘柄</span></h2><table><tr><th>銘柄</th><th>1か月</th><th>3か月</th><th>9か月</th></tr>${E.cross.rows.map(r=>`<tr><td>${nm(r.t)}<span class="s">${sub(r.t)}</span></td><td>${r.r21}</td><td>${r.r63}</td><td>${r.r189}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">なし</td></tr>'}</table>${fold('読み方','1か月・3か月・9か月のRSがすべて85以上の銘柄。多い時ほど先導株の層が厚い。')}</div>
   <div class="card"><h2>先導株の勢い <span class="rt">9か月RS上位${E.run.length}</span></h2><div>${['加速','巡航','中立','失速'].map(s=>`<span class="chip ${RC[s]||''}">${s} ${runs(s)}</span>`).join('')}</div><table><tr><th>銘柄</th><th>1か月RS（21日前→10日前→今日）</th></tr>${E.run.map(r=>`<tr><td>${nm(r.t)} <span class="chip ${RC[r.s]||''}" style="margin:0">${r.s}</span></td><td>${r.a} → ${r.b} → <b>${r.z}</b></td></tr>`).join('')}</table>${fold('読み方','9か月で最も強い30銘柄の、直近1か月RSの変化。巡航＝3時点とも80以上。加速＝今70以上で21日前から10以上上昇。失速＝今50未満、または21日前から20以上低下。')}</div>`,'afterbegin');
@@ -475,18 +485,102 @@ function renderExt(){
     loadS().then(S=>{const hit=Object.keys(S).filter(t=>t.toLowerCase().startsWith(q)||((D.names[t]||{}).name||'').toLowerCase().includes(q)).slice(0,12);
       $('#qr').innerHTML=hit.length?`<table>${hit.map(t=>`<tr><td>${nm(t)}<span class="s">${sub(t)}</span></td><td class="${cls(S[t].r[0])}">${P(S[t].r[0])}</td></tr>`).join('')}</table>`:'<div class="empty">売買代金上位900の中に該当なし</div>'}).catch(()=>$('#qr').innerHTML='<div class="empty">銘柄データを読み込めませんでした</div>')};
 }
+// ---- ローソク足・信用残・青の地図・ステージ・金利・成績
+const CC={1:'#2f62cf',4:'#2f9a5a',2:'#d9a514',3:'#c24a3f'},CN={1:'青',4:'緑',2:'黄',3:'赤'};
+const GC={1:'#6b88a8',2:'#2f8a55',3:'#c9a13a',4:'#b8503f'},GB={1:'#e3e8ee',2:'#dcecdf',3:'#f5ebcd',4:'#f3ddd7'},GN={1:'底固め',2:'上昇',3:'天井圏',4:'下落'};
+const tks=a=>a.length?`<div class="tks">${a.map(nm).join('')}</div>`:'<div class="empty">なし</div>';
+function candle(k,CH){const x=CH.s[k];if(!x)return '';const W=360,H=210,R0=46,T=8,VH=34,ph=H-VH-18,n=x.c.length,bw=(W-R0)/n,Y=q=>T+(ph-T)*(1-q/999);let g='';
+  [0,.5,1].forEach(q=>{const y=Y(q*999);g+=`<line x1="0" x2="${W-R0}" y1="${y}" y2="${y}" stroke="#e2dfd6"/><text x="${W-R0+5}" y="${y+3.5}" font-size="10" fill="#6b685e">${Y0(x.a+(x.b-x.a)*q)}</text>`});
+  for(let i=0;i<n;i++){const X=i*bw+bw/2,u=x.c[i]>=x.o[i],c=u?'#17703f':'#b3362c',a=Y(Math.max(x.o[i],x.c[i])),b=Y(Math.min(x.o[i],x.c[i]));
+    g+=`<path d="M${X.toFixed(1)} ${Y(x.h[i]).toFixed(1)}V${Y(x.l[i]).toFixed(1)}" stroke="${c}" stroke-width=".9"/><rect x="${(X-bw*.34).toFixed(1)}" y="${a.toFixed(1)}" width="${(bw*.68).toFixed(1)}" height="${Math.max(.9,b-a).toFixed(1)}" fill="${c}"/><rect x="${(X-bw*.34).toFixed(1)}" y="${(H-14-VH*x.v[i]/99).toFixed(1)}" width="${(bw*.68).toFixed(1)}" height="${(VH*x.v[i]/99).toFixed(1)}" fill="${c}" opacity=".35"/>`;
+    if(i&&CH.dates[i].slice(5,7)!==CH.dates[i-1].slice(5,7))g+=`<text x="${X.toFixed(1)}" y="${H-3}" font-size="10" fill="#6b685e">${+CH.dates[i].slice(5,7)}月</text>`}
+  g+=`<polyline fill="none" stroke="#2f6db5" stroke-width="1.4" points="${x.m.map((q,i)=>q==null?'':`${(i*bw+bw/2).toFixed(1)},${Y(q).toFixed(1)}`).join(' ')}"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="日足のローソク足">${g}</svg>${legend([['#17703f','上げた日'],['#b3362c','下げた日'],['#2f6db5','50日線']])}`}
+const Y0=v=>v>=1000?Math.round(v).toLocaleString():v.toFixed(v<100?1:0);
+let CP;const loadC=()=>CP||(CP=fetch('charts.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{CP=null;throw e}));
+function stack(h,keys,col,H=130){const W=340,R0=34,n=h[keys[0]].length,w=(W-R0)/n;let y=Array(n).fill(0),g='';
+  keys.forEach(k=>{const a=y.slice(),b=y=y.map((q,i)=>q+(h[k][i]||0));g+=`<polygon fill="${col[k.slice(1)]}" points="${b.map((q,i)=>`${(i*w).toFixed(1)},${(H*(1-q)).toFixed(1)}`).join(' ')} ${a.map((q,i)=>`${(i*w).toFixed(1)},${(H*(1-q)).toFixed(1)}`).reverse().join(' ')}"/>`});
+  [0,.5,1].forEach(q=>g+=`<text x="${W-R0+4}" y="${H*(1-q)+(q===1?9:q?3:0)}" font-size="10" fill="#6b685e">${q*100}%</text>`);return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`}
+const axis=a=>`<div class="ax" style="padding-right:10%"><span>${md2(a[0])}</span><span>${md2(a.at(-1))}</span></div>`,md2=x=>x.slice(2).replaceAll('-','/');
+function renderMgn(){const m=D.margin,k=D.margin_stock;if(!m){$('#mgn').innerHTML='<div class="card"><div class="empty">信用残のデータはまだありません。</div></div>';return}
+  const st=m.study,hv=['かなり軽い','軽め','ふつう','やや重い','重い'][m.near_q],mx=Math.max(...m.due.map(d=>d.share)),nx=m.due.filter(d=>d.week>D.session),top=[...nx.slice(0,13)].sort((a,b)=>b.share-a.share)[0],dh=dt(m.hist.dates),A=(v,d=1)=>`<span class="${cls(v)}">${P(v,d)}</span>`;
+  const row=(r,c)=>`<tr><td>${nm(r.t)}<span class="s">買い残${Y(r.val)}億円・${r.days}日分</span></td>${c}</tr>`;
+  const list=(t,cnt,ds,rows,h,c,open)=>`<div class="card"><h2>${t} <span class="rt">${cnt>=15?`上位${cnt}`:cnt}銘柄</span></h2><div class="inset">${ds}</div>${rows.length?`<table><tr><th>銘柄</th>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.slice(0,8).map(r=>row(r,c(r))).join('')}</table>${rows.length>8?`<details class="more"><summary>残り${rows.length-8}銘柄 ›</summary><table>${rows.slice(8).map(r=>row(r,c(r))).join('')}</table></details>`:''}`:'<div class="empty">該当なし</div>'}</div>`;
+  $('#mgn').innerHTML=`<div class="hsec">① 市場全体の重さ</div><div class="hnote">二市場・週次。残高は${md(m.date)}申込み時点</div>
+  <div class="card"><h2>期日の重さ <span class="pill ${m.near_q>=3?'dn':m.near_q<=1?'up':''}">${hv}</span></h2>
+    <div class="hero"><div class="big">${(m.near*100).toFixed(0)}<small>%</small></div><div class="lab">制度信用の買い残のうち、<br>8週以内に期日が来る分（推定）</div></div>
+    <div class="gauge" style="background:linear-gradient(90deg,#2f8a55,#c9b45a 50%,#c0483b)"><i style="left:${m.near_pct*100}%"></i></div><div class="gscale"><span>軽い</span><span>過去24年での位置：下から${R(m.near_pct)}</span><span>重い</span></div>
+    <div class="inset">4週前は${R(m.near4)}。この先3か月で最も大きいのは<b>${md(top.week)}ごろに期日の玉（${R(top.share)}）</b>。${md(top.from)}ごろの買いで、日経平均はそこから<b>${P(top.pl)}</b>。</div>
+    <div class="sub">期日が来る週ごとの量<small>色＝買った時からの日経平均の損益</small></div>
+    <svg viewBox="0 0 340 128" role="img" aria-label="期日が来る週ごとの制度信用買い残の推定">${m.due.map((d,i)=>{const h=d.share/mx*96,w=340/m.due.length;return `<rect x="${(i*w+1).toFixed(1)}" y="${(102-h).toFixed(1)}" width="${(w-2).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${d.pl<0?'#b8503f':'#2f8a55'}" opacity="${(.45+Math.min(Math.abs(d.pl)/.12,1)*.5).toFixed(2)}"/>${(i?d.week.slice(5,7)!==m.due[i-1].week.slice(5,7):m.due[2].week.slice(5,7)===d.week.slice(5,7))?`<text x="${(i*w).toFixed(1)}" y="118" font-size="10" fill="#6b685e">${+d.week.slice(5,7)}月</text>`:''}`}).join('')}</svg>${legend([['#b8503f','含み損の玉'],['#2f8a55','含み益の玉']])}
+    <div class="sub">重さとその後4週間<small>日経平均・${st.period}</small></div><table><tr><th>期日の重さ</th><th>平均</th><th>上昇した割合</th></tr>${st.q4.map((q,i)=>`<tr${i===m.near_q?' style="background:#e6ecf6"':''}><td>${['軽い（下位2割）','やや軽い','ふつう','やや重い','重い（上位2割）'][i]}${i===m.near_q?'　← 今':''}</td><td>${A(q)}</td><td>${R(st.win4[i])}</td></tr>`).join('')}</table>
+    ${fold('読み方と限界',`制度信用で買った株は6か月以内に決済が必要なので、期日が近い玉が多いほど戻り売りが出やすいと考えられる。ただしJPXが出すのは残高だけで、いつ買われたかは公表されない。ここでは「週の純増＝新しい玉、減少＝全世代から均等に決済、26週残った分は期日で入れ替わり」と仮定して推定した。週ごとに上下に振れやすい。実際の回転はもっと速いので、古い玉は多めに出る。過去の検証では、軽い時のほうがその後の平均は良かったが、相関は${st.corr}と弱く（前半${st.corr_half[0]}・後半${st.corr_half[1]}）、重なりのある週を数えた参考値。単独の売買の合図にはならない。`)}</div>
+  <div class="card"><h2>信用買い残の推移${now(m.buy.toFixed(2)+'<small> 兆円</small>',`5年間の下から${R(m.pct5y)}`)}</h2>
+    ${chart([{v:m.hist.buy,c:'#1d4e8f'},{v:m.hist.std,c:'#c9812c',w:1.4}],{dates:dh,area:true,h:140,lo:0})}${legend([['#1d4e8f','買い残の合計'],['#c9812c','うち制度信用（期日6か月）']])}
+    <div class="kp">${tile('前週比',P(m.buy_w1),'金額',cls(m.buy_w1))}${tile('4週前比',P(m.buy_w4),`株数では${P(m.sh_w4)}`,cls(m.buy_w4))}${tile('3か月前比',P(m.buy_w13),'金額',cls(m.buy_w13))}${tile('信用倍率',m.ratio.toFixed(1)+'<small style="font-size:12px">倍</small>','買い残÷売り残')}${tile('推定の含み損益',P(m.pl),'制度信用・日経平均で評価',cls(m.pl))}${tile('5年の最高',m.peak.v.toFixed(2)+'<small style="font-size:12px">兆円</small>',md2(m.peak.date))}</div>
+    <div class="sub">信用倍率<small>5年</small></div>${chart([{v:m.hist.ratio,c:'#6b5a9a'}],{dates:dh,h:90,fmt:v=>v.toFixed(1)})}
+    <div class="sub">期日の重さ（8週以内の割合）<small>5年</small></div>${chart([{v:m.hist.near,c:'#b8503f'}],{dates:dh,h:90,fmt:v=>R(v)})}
+    ${fold('読み方','買い残が減りながら株価が上がるのは、上値の売り圧力が減る軽い形。買い残が増えながら株価が下がるのは、含み損の玉がたまる重い形。推定の含み損益は公表されている信用評価損益率とは別物で、期日の推定を使って日経平均で計算した値。')}</div>
+  ${k?`<div class="hsec">② 銘柄ごとの重さ</div><div class="hnote">${md(k.date)}時点・${md(k.base)}からの変化。流動性上位900のうち買い残10億円以上</div>
+  ${list('期日が近い含み損の玉',k.heavy.length,`${md(k.window[0])}〜${md(k.window[1])}に買われた玉は、この先約1か月で6か月の期日を迎える。その期間の平均価格から<b>10%以上下</b>にあり、買い残が出来高の3日分以上ある銘柄。`,k.heavy,['当時の平均から','制度の比率'],r=>`<td>${A(r.win,0)}</td><td>${r.std==null?'—':R(r.std)}</td>`)}
+  ${list('軽くなった銘柄',k.light.length,'買い残が<b>15%以上減り</b>、株価は<b>上がった</b>銘柄。戻り売りをこなしながら上げている形。',k.light,['買い残','株価'],r=>`<td>${A(r.chg,0)}</td><td>${A(r.px,0)}</td>`)}
+  ${list('重くなった銘柄',k.pile.length,'買い残が<b>15%以上増え</b>、株価は<b>下がった</b>銘柄。下げの途中で買いが入り、含み損の玉がたまっている形。',k.pile,['買い残','株価'],r=>`<td>${P(r.chg,0)}</td><td>${A(r.px,0)}</td>`)}
+  ${list('売り残のほうが多い銘柄',k.short.length,'信用倍率が1倍未満。買い戻しの余地がある一方、12月末や3月末は<b>株主優待目的のつなぎ売り</b>で膨らむことが多い。',k.short,['信用倍率','買い残の変化'],r=>`<td>${r.ratio.toFixed(2)}倍</td><td>${P(r.chg,0)}</td>`)}
+  <div class="card"><h2>業種ごとの買い残 <span class="rt">減った順</span></h2><table><tr><th>業種</th><th>変化</th><th>買い残(億)</th><th>日数</th></tr>${k.sector.map(r=>`<tr><td>${esc(r.name)}</td><td>${P(r.chg)}</td><td>${Y(r.val)}</td><td>${r.days}</td></tr>`).join('')}</table>${fold('読み方','変化は株数ベース（株価の上げ下げを除いた増減）。日数＝買い残が1日の売買代金の何日分か。銘柄ごとの重さは日次データが11月16日分からしか無いため、その後の成績との関係はまだ検証できていない。')}</div>`:''}`;
+}
+function renderBlue(){const c=D.color,g=D.stage;if(!c||!g)return;const N=c.n,sh=k=>c.count[k]/N,d=c.count[1]-c.ago5[1];
+  const T={th:c.theme,sec:c.sector},rows=k=>T[k].map(x=>`<div class="brow"><b>${esc(x.name)}<small>${x.blue}／${x.n}銘柄・1か月前${R(x.ago)}</small></b><div class="bar"><i style="width:${x.share*100}%;background:${CC[1]}"></i><i style="width:${(1-x.share-x.red)*100}%;background:#b9d3bf"></i><i style="width:${x.red*100}%;background:#e4b6af"></i></div><span>${R(x.share)}</span></div>`),two=k=>{const r=rows(k);return r.slice(0,12).join('')+(r.length>12?`<details class="more"><summary>残り${r.length-12} ›</summary>${r.slice(12).join('')}</details>`:'')};
+  const by={};c.blue.forEach(b=>{const s=(D.names[b.t]||{}).s33||'その他';(by[s]??=[]).push(b)});const seen=Object.entries(by).sort((a,b)=>b[1].length-a[1].length);
+  const pt=['初期','中期','後期'],mv=Object.entries(g.moves).sort((a,b)=>b[1].length-a[1].length),bul=['12','32','42'];
+  $('#blue').innerHTML=`<div class="hsec">① 青の地図</div><div class="hnote">TradingViewの「Trend Color v3」と同じ式・流動性上位900</div>
+  <div class="card"><h2>青の銘柄 <span class="pill ${c.regime?'up':'w'}">${c.regime?'濃い青（地合い○）':'薄い青（地合い×）'}</span></h2>
+    <div class="hero"><div class="big" style="color:${CC[1]}">${c.count[1]}<small>銘柄</small></div><div class="lab">全体の${R(sh(1))}・5日前から${d>0?'+':d<0?'−':'±'}${Math.abs(d)}</div></div>
+    <div class="bar" style="height:22px;margin:12px 0 6px">${[1,4,2,3].map(k=>`<i style="width:${sh(k)*100}%;background:${CC[k]}"></i>`).join('')}</div>${legend([1,4,2,3].map(k=>[CC[k],`${CN[k]} ${c.count[k]}`]))}
+    <div class="sub">割合の推移<small>約1年</small></div>${stack(c.hist,['s1','s4','s2','s3'],CC)}${axis(c.hist.dates)}
+    <div class="sub">今日 青に変わった<small>${c.in.length}銘柄</small></div>${tks(c.in)}<div class="sub">今日 青から外れた<small>${c.out.length}銘柄</small></div>${tks(c.out)}
+    ${fold('読み方と検証','青＝上昇の条件がそろい、週足SARも上向きで、安値の21日平均より上。黄＝同じ条件で安値21日平均を割った。緑＝どちらか片方だけ。赤＝両方とも満たさない。濃さは元の式ではQQQだが、日本株なのでTOPIX連動ETFの200日線で判定した。日本株での検証（今の売買代金上位900銘柄、上位600位以内の日、20日後に全体の平均を上回った幅）：青は2017〜2021年が−0.0%、2022〜2026年が+0.4%。<b>米国株ほどの優位は確認できていない</b>ので、買いの合図ではなく、強い銘柄がどこに集まっているかを見る地図として使う。途中で上場廃止になった銘柄は含まず、良く出やすい。')}</div>
+  <div class="card"><h2>青が集まっている所</h2>${SG('bl',[['th','テーマ'],['sec','業種']],'th')}<div id="blT">${two('th')}</div>${legend([[CC[1],'青'],['#b9d3bf','緑・黄'],['#e4b6af','赤']])}</div>
+  <div class="card"><h2>青の全銘柄 <span class="rt">業種別</span></h2>${seen.slice(0,4).map(([k,v])=>`<div class="sub">${esc(k)}<small>${v.length}銘柄</small></div>${tks(v.map(x=>x.t))}`).join('')}<details class="more"><summary>ほかの業種（${seen.slice(4).reduce((a,x)=>a+x[1].length,0)}銘柄） ›</summary>${seen.slice(4).map(([k,v])=>`<div class="sub">${esc(k)}<small>${v.length}銘柄</small></div>${tks(v.map(x=>x.t))}`).join('')}</details></div>
+  <div class="hsec">② ステージ分析</div><div class="hnote">30週線と傾きで4段階に分類${g.partial?'・今週は途中の値':''}</div>
+  <div class="card"><h2>4つのステージ <span class="rt">${g.n}銘柄</span></h2><div class="stg">${[1,2,3,4].map(k=>{const q=g.count[k]-g.prev[k];return `<div style="background:${GB[k]}"><span style="font-weight:800;color:${GC[k]}">${GN[k]}</span><br><b>${g.count[k]}</b> <span class="mut">${R(g.count[k]/g.n)}・前週${q>0?'+':q<0?'−':'±'}${Math.abs(q)}</span><small>${pt.map((l,i)=>`${l}${g.phase[k][i]}`).join('・')}</small></div>`}).join('')}</div>
+    <div class="sub">内訳の推移<small>約1年・週ごと</small></div>${stack(g.hist,['s2','s1','s3','s4'],GC)}${axis(g.hist.weeks)}${legend([2,1,3,4].map(k=>[GC[k],GN[k]]))}
+    ${fold('判定のしかたと検証','上昇＝週の終値が30週線より上で、線が上向き。下落＝線より下で、線が下向き。どちらでもないときは、直前が上昇なら天井圏、直前が下落なら底固め。傾きは4週前との比較で、±0.5%以内は横ばい。日本株での検証（13週後に全体の平均を上回った幅）：上昇は2017〜2021年+0.1%・2022〜2026年+0.5%、天井圏は−0.1%・−1.0%。差は小さく、ステージだけで売買を決める根拠にはならない。')}</div>
+  <div class="card"><h2>今週ステージが変わった <span class="rt">${mv.reduce((a,x)=>a+x[1].length,0)}銘柄</span></h2>${mv.map(([k,v])=>`<div class="sub"><span style="color:${GC[k[0]]}">${GN[k[0]]}</span> → <span style="color:${GC[k[1]]}">${GN[k[1]]}</span><small>${v.length}銘柄</small></div>${tks(v.slice(0,10))}${v.length>10?`<details class="more"><summary>残り${v.length-10} ›</summary>${tks(v.slice(10))}</details>`:''}`).join('')||'<div class="empty">変化なし</div>'}</div>
+  <div class="card"><h2>業種ごとの段階 <span class="rt">上昇の割合順</span></h2>${g.sector.map(x=>`<div class="brow"><b>${esc(x.name)}</b><div class="bar">${[2,1,3,4].map(k=>`<i style="width:${x['s'+k]/x.n*100}%;background:${GC[k]}"></i>`).join('')}</div><span>${R(x.s2/x.n)}</span></div>`).join('')}</div>`;
+  seg('bl',k=>$('#blT').innerHTML=two(k));
+}
+function renderMacro(){const m=D.macro;if(!m)return;const pt=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2),rv=m.rv,v=rv.v.at(-1),sp=m.spread.at(-1),mk=$('#mkt'),a=[...mk.querySelectorAll('.hsec')].find(x=>x.textContent.startsWith('④'));
+  a.textContent='⑤ 補助';a.insertAdjacentHTML('beforebegin',`<div class="hsec">④ 値動きの荒さと金利</div>
+  <div class="card"><h2>日経平均の値動きの荒さ${now(v.toFixed(1)+'<small> %</small>',`1年で下から${R(rv.pct)}`)}</h2>${chart([{v:rv.v,c:'#6b5a9a'}],{dates:dt(rv.dates),area:true,lo:0})}${fold('読み方',`過去20日の実際の値動きを年率にしたもの（5日前から${N0(rv.d5)}）。VIXにあたる日経平均VIは、日本経済新聞社が転載を禁じているため公開サイトには載せず、手元の日足から計算できる値で代用している。VIは先の見込み、こちらは実績なので、急変時はこちらが遅れる。`)}</div>
+  <div class="card"><h2>日本の金利${now(m.y['10年'].v.toFixed(2)+'<small> %</small>','10年国債')}</h2><table><tr><th>国債</th><th>利回り</th><th>5日</th><th>1か月</th><th>1年</th></tr>${Object.entries(m.y).map(([k,x])=>`<tr><td>${k}</td><td><b>${x.v.toFixed(2)}%</b></td><td>${pt(x.d5)}</td><td>${pt(x.d21)}</td><td>${pt(x.d252)}</td></tr>`).join('')}</table>
+    <div class="sub">10年と2年<small>1年</small></div>${chart([{v:m.y10,c:'#1d4e8f'},{v:m.y2,c:'#c9812c',w:1.4}],{dates:dt(m.dates),fmt:x=>x.toFixed(2)})}${legend([['#1d4e8f','10年'],['#c9812c','2年']])}
+    <div class="sub">長短の差（10年−2年）<small>今 ${sp.toFixed(2)}ポイント</small></div>${chart([{v:m.spread,c:'#17685c'}],{dates:dt(m.dates),h:90,fmt:x=>x.toFixed(2)})}${fold('読み方',`単位は%、変化はポイント。${m.date}時点。金利の上昇は銀行・保険に追い風、不動産・グロースに逆風とされることが多いが、このサイトでの検証はまだ。出典：財務省「国債金利情報」をもとに作成。`)}</div>`);
+  const ic=[...mk.querySelectorAll('.card')].find(x=>x.querySelector('h2')?.textContent.startsWith('指数 '));
+  if(ic){ic.insertAdjacentHTML('beforeend',`<div class="sub">日足<small>90日</small></div>${SG('ix',[['^N225','日経平均'],['1306.T','TOPIX'],['2516.T','グロース']],'^N225')}<div id="ixc"></div>`);const go=k=>loadC().then(C=>$('#ixc').innerHTML=candle(k,C)).catch(()=>$('#ixc').innerHTML='<div class="empty">日足を読み込めませんでした</div>');seg('ix',go);go('^N225')}}
+function renderRec(){const t=D.track,pc=D.panic_check||[],done=pc.filter(x=>x.r!=null),up=done.filter(x=>x.r>0).length,ref=(((D.pulse.stats||{}).panic_days||{}).topix_fwd||{}).h5||{},q=v=>`<span class="${cls(v)}">${N2(v)}%</span>`,N2=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2);
+  const rw=(l,x)=>x?`<tr><td>${l}</td><td>${x.win}／${x.n}</td><td>${R(x.win/x.n)}</td><td>${q(x.avg)}</td></tr>`:'';
+  $('#rec').innerHTML=`${t?`<div class="hsec">① 朝の戦略の成績</div><div class="hnote">寄り→引けの仮想売買。手数料と滑りは含まない</div>
+  <div class="card"><h2>累計 <span class="rt">${md(t.from)}〜${md(t.to)}</span></h2><div class="kp" style="margin-top:0">${tile('勝率',R(t.all.win/t.all.n),`${t.all.win}勝${t.all.n-t.all.win}敗`)}${tile('1回の平均',N2(t.all.avg)+'<small style="font-size:12px">%</small>','予定額に対して',cls(t.all.avg))}${tile('最大の損失',N2(t.worst)+'<small style="font-size:12px">%</small>',`最大の利益 ${N2(t.best)}%`,'dn')}</div>
+    <div class="sub">日ごとの平均を足した推移<small>${t.days.length}日</small></div>${chart([{v:[0,...t.cum],c:'#1d4e8f',w:2}],{dates:[md(t.days[0].date),md(t.days.at(-1).date)],refs:[{y:0,l:'0'}],fmt:v=>N2(v)})}
+    <table><tr><th>区分</th><th>勝ち</th><th>勝率</th><th>平均</th></tr>${rw('買い',t.side.long)}${rw('売り',t.side.short)}${Object.entries(t.cond).map(([k,x])=>rw(esc(k.replace('<=','≦').replace('>=','≧')),x)).join('')}</table>
+    <div class="inset">${t.all.n}件とまだ少なく、同じ日の銘柄は一緒に動くので、独立した回数はさらに少ない。${t.all.avg<0?'<b>今のところ優位は確認できていない。</b>':''}</div></div>`:''}
+  <div class="hsec">② 判定の答え合わせ</div><div class="card"><h2>全面安の日の5日後 <span class="pill ${done.length&&up/done.length>=ref.win?'up':'dn'}">${done.length?(up/done.length>=ref.win?'過去検証どおり':'過去検証を下回る'):'保留'}</span></h2><div class="inset">直近1年で確定した${done.length}日のうち<b>${up}日が上昇（${R(up/done.length)}）・平均${P(done.reduce((a,x)=>a+x.r,0)/done.length)}</b>。過去検証は${R(ref.win)}・${P(ref.avg)}（2003年〜）。</div>
+    <table><tr><th>全面安の日</th><th>5日後のTOPIX</th></tr>${[...pc].reverse().map(x=>`<tr><td>${md2(x.date)}</td><td>${x.r==null?'待ち':`<span class="${cls(x.r)}">${P(x.r)}</span>`}</td></tr>`).join('')}</table>${fold('読み方','TOPIX連動ETFの終値で計算。連日の全面安は同じ下げを重ねて数えているので、独立した回数ではない。')}</div>
+  <div class="hsec">③ 計器の通信簿</div><div class="card"><h2>どの計器が効いたか</h2><table><tr><th>計器</th><th>過去検証での評価</th></tr>${[['全面安の日','効いた','up','20日後の上昇75%、全期間60%'],['反発サイン','効いた','up','TOPIX 38回中26回上昇'],['先導株候補','やや効いた','up','市場比+5.2%。仲間がいない銘柄は−2.3%'],['期日の重さ','弱い傾向','w','重い週ほど、その後4週が鈍い'],['青の銘柄','はっきりしない','w','2022年以降だけ小さなプラス'],['ステージ','差は小さい','w','上昇が+0.1〜+0.5%'],['市場内部スコア','逆向き気味','w','低い日のほうが、その後は上がった'],['業種の資金の流れ','効かない','dn','上位と下位の差はほぼゼロ'],['米国式のスイング','効かない','dn','年率+0.3%、TOPIXは+11.1%']].map(([n,j,c,x])=>`<tr><td>${n}<span class="s">${x}</span></td><td><span class="pill ${c}">${j}</span></td></tr>`).join('')}</table>${fold('読み方','期間や対象は計器ごとに違うので、数字どうしは比べられない。詳しい条件は各カードの「読み方」に書いてある。今も上場している銘柄だけを使った検証は、良く出やすい。')}</div>`;
+}
 let SP;const loadS=()=>SP||(SP=fetch('stocks.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{SP=null;throw e}));
 const dlg=$('#dlg');dlg.onclick=e=>{if(e.target===dlg||e.target.closest('.cl'))dlg.close()};
 document.addEventListener('click',e=>{const b=e.target.closest('.tk');if(!b)return;const t=b.dataset.k,n=(D.names[t]||{}).name||'';
   const head=`<button class="cl">閉じる</button><h3>${esc(t.replace('.T',''))} ${esc(n)}</h3><div class="mut" style="font-size:12px">${sub(t)}</div>`;
-  loadS().then(S=>{const x=S[t];$('#dlgb').innerHTML=head+(x?`<div class="hero" style="margin-top:12px"><div class="big" style="font-size:30px">${Y(x.c)}<small>円</small></div><div class="lab ${cls(x.r[0])}">${P(x.r[0])}</div></div>
-    <div class="sub">1年の形<small>週ごと・高値と安値の間の位置</small></div>${chart([{v:x.w,c:'#1d4e8f'}],{area:true,h:110})}
-    <div class="kp">${['1週','1か月','3か月','6か月','9か月'].map((l,i)=>tile(l,P(x.r[i+1]),'',cls(x.r[i+1]))).join('')}${tile('売買代金',x.dv+'<small style="font-size:12px">億円</small>','50日平均')}</div>
-    <table style="margin-top:8px"><tr><td>50日線／200日線から</td><td><span class="${cls(x.m[0])}">${P(x.m[0])}</span>／<span class="${cls(x.m[1])}">${P(x.m[1])}</span></td></tr><tr><td>52週高値／安値から</td><td>${P(x.h[0])}／${P(x.h[1])}</td></tr><tr><td>RS（1・3・9か月）</td><td>${x.p.map(v=>v??'—').join('・')}</td></tr><tr><td>トレンドテンプレート</td><td>${x.tt}／8</td></tr></table>
+  Promise.all([loadS(),loadC().catch(()=>null)]).then(([S,CH])=>{const x=S[t],cd=CH?candle(t,CH):'',cs=x&&x.cs,mg=x&&x.mg;$('#dlgb').innerHTML=head+(x?`<div class="hero" style="margin-top:12px"><div class="big" style="font-size:30px">${Y(x.c)}<small>円</small></div><div class="lab ${cls(x.r[0])}">${P(x.r[0])}</div></div>
+    ${cs?`<div style="margin-top:10px">${cs[0]?`<span class="pill" style="background:${CC[cs[0]]};border-color:${CC[cs[0]]};color:#fff">${CN[cs[0]]} ${cs[1]}日目</span> `:''}${cs[2]?`<span class="pill" style="background:${GB[cs[2]]}">${GN[cs[2]]} ${cs[3]}週目</span>`:''}</div>`:''}
+    ${cd?`<div class="sub">日足<small>90日</small></div>${cd}`:''}<div class="sub">1年の形<small>週ごと・高値と安値の間の位置</small></div>${chart([{v:x.w,c:'#1d4e8f'}],{area:true,h:cd?70:110})}
+    <div class="kp">${['1週','1か月','3か月','6か月','9か月'].map((l,i)=>tile(l,P(x.r[i+1]),'',cls(x.r[i+1]))).join('')}${tile('売買代金',Y(x.dv>=100?Math.round(x.dv):x.dv)+'<small style="font-size:12px">億円</small>','50日平均')}</div>
+    <table style="margin-top:8px"><tr><td>50日線／200日線から</td><td><span class="${cls(x.m[0])}">${P(x.m[0])}</span>／<span class="${cls(x.m[1])}">${P(x.m[1])}</span></td></tr><tr><td>52週高値／安値から</td><td>${P(x.h[0])}／${P(x.h[1])}</td></tr><tr><td>RS（1・3・9か月）</td><td>${x.p.map(v=>v??'—').join('・')}</td></tr><tr><td>トレンドテンプレート</td><td>${x.tt}／8</td></tr>${mg?`<tr><td>信用買い残<span class="s">1日の出来高の何日分か</span></td><td>${Y(mg[0])}億円・${mg[1]}日分</td></tr><tr><td>買い残の変化<span class="s">約4週間・株数</span></td><td>${P(mg[3])}</td></tr><tr><td>信用倍率／制度信用の比率</td><td>${mg[2]==null?'売り残なし':mg[2]+'倍'}／${R(mg[5])}</td></tr><tr><td>期日が近い買いの平均から<span class="s">約5〜6か月前の売買</span></td><td><span class="${cls(mg[4])}">${P(mg[4])}</span></td></tr>`:''}</table>
     <div>${x.th.map(h=>`<span class="chip">${esc(h)}</span>`).join('')}</div>`:'<div class="empty">売買代金上位900の対象外のため、詳細はありません。</div>');dlg.showModal()}).catch(()=>{$('#dlgb').innerHTML=head+'<div class="empty">銘柄データを読み込めませんでした。</div>';dlg.showModal()})});
 fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
   D=d;$('#asof').textContent='分析基準日 '+d.session+' 引け';
-  for(const [f,id] of [[renderMkt,'mkt'],[renderSec,'sec'],[renderTheme,'theme'],[renderNarr,'narr'],[renderLead,'lead'],[renderSwing,'swing'],[renderExt,'today']]){
+  for(const [f,id] of [[renderMkt,'mkt'],[renderSec,'sec'],[renderTheme,'theme'],[renderNarr,'narr'],[renderLead,'lead'],[renderSwing,'swing'],[renderExt,'today'],[renderMgn,'mgn'],[renderBlue,'blue'],[renderRec,'rec'],[renderMacro,'mkt']]){
     try{f()}catch(e){$('#'+id).innerHTML=`<div class="card"><div class="empty">表示に失敗しました：${esc(e.message)}</div></div>`}}
   let t=location.hash.slice(1);
   try{t=t||localStorage.getItem('jpTab')}catch(e){}
