@@ -81,6 +81,20 @@ svg{display:block;width:100%;height:auto}
 .foot{font-size:11.5px;color:var(--sub);margin:18px 2px}
 textarea.cp{width:100%;min-height:96px;font:inherit;font-size:12px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff}
 button.cpb{margin-top:6px;border:1px solid var(--line2);background:#fff;border-radius:8px;padding:6px 14px;font:inherit;font-size:12.5px;font-weight:700}
+.k .v.up{color:var(--up)}.k .v.dn{color:var(--dn)}
+.now{margin-left:auto;text-align:right;line-height:1.1}.now b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;display:block}.now small{font-size:11px;color:var(--sub);font-weight:600}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}.seg button{border:1px solid var(--line2);background:#fff;color:var(--ink2);border-radius:9px;padding:8px 13px;font:inherit;font-size:12.5px;font-weight:700;line-height:1.2;cursor:pointer}
+.seg button.on{background:var(--tab);border-color:var(--tab);color:#fff}
+.heat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.heat div{border-radius:9px;padding:8px 9px;min-width:0;border:1px solid rgba(27,29,28,.06)}
+.heat b{display:block;font-size:11.5px;line-height:1.3;overflow-wrap:anywhere}.heat span{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+@media(min-width:620px){.heat{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.tk{color:inherit;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px;cursor:pointer;background:none;border:0;padding:0;font:inherit;text-align:left}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.two td{white-space:normal;padding:7px 2px;font-size:12px}.two td:last-child{white-space:nowrap}
+input.q{width:100%;font:inherit;font-size:16px;padding:11px 13px;border:1px solid var(--line2);border-radius:11px;background:#fff;color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--tab);outline-offset:2px}
+.prow{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 3.2em 3.8em;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #e9e6de;font-size:12.5px;font-variant-numeric:tabular-nums}.prow>:nth-child(n+3){text-align:right}
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,calc(100vw - 24px));max-height:88vh;background:var(--card);color:var(--ink)}dialog::backdrop{background:rgba(27,29,28,.45)}
+dialog .in{padding:18px}dialog h3{margin:0;font-size:18px;line-height:1.35}dialog .cl{float:right;border:1px solid var(--line2);background:#fff;border-radius:9px;padding:8px 13px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -89,15 +103,17 @@ button.cpb{margin-top:6px;border:1px solid var(--line2);background:#fff;border-r
   <div class="meta"><span id="asof">読み込み中…</span><a href="post.html">投稿用カード ›</a></div>
 </header>
 <nav><div class="in" id="nav">
-  <button data-t="mkt" class="on">地合い</button>
+  <button data-t="today" class="on">今日</button>
+  <button data-t="mkt">相場</button>
   <button data-t="sec">業種</button>
   <button data-t="theme">テーマ</button>
   <button data-t="narr">物語</button>
-  <button data-t="lead">リーダー</button>
+  <button data-t="lead">銘柄</button>
   <button data-t="swing">スイング（参考）</button>
 </div></nav>
 <main>
-<section id="mkt" class="on"></section>
+<section id="today" class="on"></section>
+<section id="mkt"></section>
 <section id="sec"></section>
 <section id="theme"></section>
 <section id="narr"></section>
@@ -105,6 +121,7 @@ button.cpb{margin-top:6px;border:1px solid var(--line2);background:#fff;border-r
 <section id="swing"></section>
 <p class="foot">自分用の分析メモ。売買の推奨ではありません。データは日足（引け後更新）。過去検証は現在上場している銘柄だけで計算しています。</p>
 </main>
+<dialog id="dlg"><div class="in" id="dlgb"></div></dialog>
 <script>
 const $=s=>document.querySelector(s);
 const P=(v,d=1)=>v==null?'—':((v>0?'+':v<0?'−':'')+Math.abs(v*100).toFixed(d)+'%');
@@ -122,7 +139,7 @@ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
   try{localStorage.setItem('jpTab',b.dataset.t)}catch(e){}
   window.scrollTo(0,0);
 });
-const nm=t=>{const n=D.names[t];return `${esc(t.replace('.T',''))} ${esc(n?n.name:'')}`};
+const nm=t=>{const n=D.names[t];return `<button class="tk" data-k="${esc(t)}">${esc(t.replace('.T',''))} ${esc(n?n.name:'')}</button>`};
 const sub=t=>{const n=D.names[t];return n?`${esc(n.s33)}・${{P:'プライム',S:'スタンダード',G:'グロース'}[n.m]||''}`:''};
 const badge=s=>s?`<span class="pill ${{合格:'up',過熱:'dn',監視:'w'}[s]||''}">${s}</span>`:'';
 const mv=s=>{const d=s.rank_then-s.rank;return d>0?`<span class="up">▲${d}</span>`:d<0?`<span class="dn">▼${-d}</span>`:''};
@@ -136,6 +153,7 @@ function chart(series,o={}){
   let g='';
   if(o.shade){const bw=(W-L-Rt)/(n-1);o.shade.forEach((s,i)=>{if(s)g+=`<rect x="${(X(i)-bw/2).toFixed(1)}" y="${T}" width="${Math.max(bw,1.6).toFixed(1)}" height="${H-T-B}" fill="#f2d8d2"/>`});}
   (o.refs||[]).forEach(r=>{const y=Yv(r.y).toFixed(1);g+=`<line x1="${L}" x2="${W-Rt}" y1="${y}" y2="${y}" stroke="${r.c||'#b7b2a6'}" stroke-dasharray="3 3"/><text x="${W-Rt+4}" y="${+y+3}" font-size="9.5" fill="${r.c||'#8d897d'}">${r.l}</text>`});
+  if(o.area){const v=series[0].v,y0=Yv(o.area===true?lo:o.base??0);g+=`<polygon points="${X(0)},${y0} ${v.map((q,i)=>`${X(i).toFixed(1)},${Yv(q??0).toFixed(1)}`).join(' ')} ${X(n-1)},${y0}" fill="${series[0].c||'#1c1b19'}" opacity=".12"/>`}
   series.forEach(s=>{const pts=s.v.map((v,i)=>v==null?null:`${X(i).toFixed(1)},${Yv(v).toFixed(1)}`).filter(Boolean).join(' ');g+=`<polyline points="${pts}" fill="none" stroke="${s.c||'#1c1b19'}" stroke-width="${s.w||1.7}" stroke-linejoin="round"/>`});
   const last=series[0].v[n-1];if(o.fmt&&last!=null)g+=`<text x="${W-Rt+4}" y="${(Yv(last)+3.5).toFixed(1)}" font-size="10.5" font-weight="700" fill="#1c1b19">${o.fmt(last)}</text>`;
   return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>${o.dates?`<div class="ax" style="padding-right:${(Rt/W*100).toFixed(0)}%"><span>${o.dates[0]}</span><span>${o.dates[1]}</span></div>`:''}`;
@@ -256,7 +274,7 @@ function renderSec(){
 function renderTheme(){
   const T=D.theme;if(!T){$('#theme').innerHTML='<div class="card"><div class="empty">テーマデータなし</div></div>';return;}
   const code=t=>esc(t.replace('.T',''));
-  const short=t=>{const n=D.names[t];return `${code(t)} ${esc(n?n.name:'')}`};
+  const short=nm;
   const glabel=g=>g.label?esc(g.label):`${g.core.slice(0,2).map(t=>esc((D.names[t]||{}).name||code(t))).join('・')}など`;
   const thNames=new Set(T.themes.filter(x=>x.status).map(x=>x.name));
   const gate=[...T.themes.filter(x=>x.status).map(x=>({...x,kind:'テーマ',title:esc(x.name),mem:x.top,also:T.groups.some(g=>g.status&&g.n>=5&&g.label===x.name)})),
@@ -376,9 +394,99 @@ function renderNarr(){
       <button class="cpb" onclick="const t=$('#nvt');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')};this.textContent='コピーしました'">コピー</button></details>
     ${fold('説明','その日に表示したステージの変化を、あとから書き換えずに残す記録（外れも消さない）。21日後・63日後のTOPIX比の騰落率を自動で書き込む。○×は検証で裏付けのある向き（浸透・過熱→上回る、崩壊→下回る）だけに付ける。')}</div>`;
 }
+// ---- 市場の中身・資金の地図・温度マップ・多時間軸RS・検索（D.ext / stocks.json）
+const SG=(id,opts,cur)=>`<div class="seg" data-seg="${id}">${opts.map(([v,l])=>`<button data-v="${v}" class="${v===cur?'on':''}">${l}</button>`).join('')}</div>`;
+const seg=(id,fn)=>document.querySelectorAll(`[data-seg="${id}"] button`).forEach(b=>b.onclick=()=>{b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)});
+const now=(v,l,c='')=>`<span class="now"><b class="${c}">${v}</b><small>${l}</small></span>`;
+const dt=a=>[a[0].slice(2,7).replace('-','/'),a.at(-1).slice(2,7).replace('-','/')];
+const N0=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1);
+const spark=v=>chart([{v,c:'#2f6db5',w:3}],{h:60});
+const add=(id,html,pos='beforeend')=>$('#'+id).insertAdjacentHTML(pos,html);
+const tile=(t,v,n,c='')=>`<div class="k"><div class="t">${t}</div><div class="v ${c}">${v}</div><div class="n">${n}</div></div>`;
+function heat(rows,k){const R0={d1:.03,r5:.08,r21:.25}[k];
+  return [...rows].filter(r=>r[k]!=null).sort((a,b)=>b[k]-a[k]).map(r=>{const a=Math.min(Math.abs(r[k])/R0,1)*.72+.05;
+    return `<div style="background:${r[k]>=0?`rgba(23,132,72,${a.toFixed(2)})`:`rgba(196,62,50,${a.toFixed(2)})`}"><b>${esc(r.name)}</b><span>${P(r[k])}</span></div>`}).join('');}
+const QS=[['主導','#17703f','#e1efe2'],['弱化','#8a6a12','#f0ecd9'],['停滞','#a5322a','#f3e3de'],['改善','#2659ab','#e2e8f1']];
+const quad=(x,y)=>x>=100?(y>=100?0:1):(y<100?2:3);
+function rrg(k){
+  const W=360,H=350,L=4,B=4,rows=D.ext.rrg.map(r=>({n:r.name.replace(/、.*|・石炭製品|(?<!その他)製品$|業$/g,'')||r.name,x:r.x[k],y:r.y[k]})).filter(r=>r.x!=null&&r.y!=null);
+  const mx=Math.max(...rows.map(r=>Math.abs(r.x-100)))*1.18,my=Math.max(...rows.map(r=>Math.abs(r.y-100)))*1.18;
+  const X=v=>W/2+(v-100)/mx*(W/2-L),Yy=v=>H/2-(v-100)/my*(H/2-B);let g='';
+  [[W/2,0,0,'end',W-7,17],[W/2,H/2,1,'end',W-7,H-8],[0,H/2,2,'start',7,H-8],[0,0,3,'start',7,17]].forEach(([x,y,q,a,tx,ty])=>g+=`<rect x="${x}" y="${y}" width="${W/2}" height="${H/2}" fill="${QS[q][2]}"/><text x="${tx}" y="${ty}" font-size="14" font-weight="800" text-anchor="${a}" fill="${QS[q][1]}">${QS[q][0]}</text>`);
+  g+=`<path d="M${W/2} 0V${H}M0 ${H/2}H${W}" stroke="#c3beb1"/>`;
+  const box=[[0,0,42,22],[W-42,0,W,22],[0,H-24,42,H],[W-42,H-24,W,H]],hit=b=>box.some(c=>b[0]<c[2]&&b[2]>c[0]&&b[1]<c[3]&&b[3]>c[1])||b[0]<1||b[2]>W-1||b[1]<1||b[3]>H-1;
+  rows.forEach(r=>{const x=X(r.x),y=Yy(r.y);box.push([x-3,y-3,x+3,y+3])});
+  rows.forEach(r=>{const x=X(r.x),y=Yy(r.y),w=r.n.length*9.4,c=QS[quad(r.x,r.y)][1];let best=null;
+    for(let d=0;d<64&&!best;d+=5)for(const [dx,dy] of [[6,0],[-6-w,0],[6,-d],[6,d],[-6-w,-d],[-6-w,d],[-w/2,-d-9],[-w/2,d+11]]){const b=[x+dx,y+dy-5,x+dx+w,y+dy+5.5];if(!hit(b)){best=b;break}}
+    if(best){box.push(best);const mxx=Math.max(best[0],Math.min(x,best[2])),myy=(best[1]+best[3])/2;if(Math.hypot(mxx-x,myy-y)>11)g+=`<path d="M${x} ${y}L${mxx} ${myy}" stroke="${c}" opacity=".45" stroke-width=".7"/>`;g+=`<text x="${best[0]}" y="${best[3]-1.7}" font-size="9.4" font-weight="700" fill="#2a2925">${esc(r.n)}</text>`}
+    g+=`<circle cx="${x}" cy="${y}" r="3.6" fill="${c}"/>`});
+  const by=q=>rows.filter(r=>quad(r.x,r.y)===q).map(r=>esc(r.n)).join('・')||'なし';
+  return `<svg viewBox="0 0 ${W} ${H}" style="border-radius:10px" role="img" aria-label="33業種の相対力と勢い">${g}</svg><dl class="hz">${[0,3,1,2].map(q=>`<dt style="color:${QS[q][1]}">${QS[q][0]}</dt><dd>${by(q)}</dd>`).join('')}</dl>`;
+}
+const mvT=k=>['up','dn'].map(s=>`<div><div class="sub">${s==='up'?'上位':'下位'}</div><table>${D.ext.movers[k][s].map(([t,v])=>`<tr><td>${nm(t)}</td><td class="${cls(v)}">${P(v)}</td></tr>`).join('')}</table></div>`).join('');
+function renderExt(){
+  const E=D.ext;if(!E)return;const p=E.pulse,I=E.internals,sc=p.score.at(-1),L=a=>a.at(-1),U=D.pulse,nh=D.breadth.all.nh-D.breadth.all.nl;
+  const pc=v=>v>=55?'up':v<45?'dn':'',mk=$('#mkt'),td=$('#today');
+  // 今日：結論カードを移し、その下に市場の要点を置く
+  const first=[...mk.children].slice(0,3);td.append(...first);td.querySelector('.hsec').textContent='① 今日の結論';mk.querySelector('.hsec').textContent='② 指数と広がり';
+  const sz=[...E.size].sort((a,b)=>b.r21-a.r21),hs=[...E.heat_sec].sort((a,b)=>b.r5-a.r5),ht=[...E.heat_theme].sort((a,b)=>b.r5-a.r5),J=(a,n=3)=>a.slice(0,n).map(x=>esc(x.name)).join('・');
+  const parts=[...p.parts].sort((a,b)=>(b.now-b.ago21)-(a.now-a.ago21)),runs=s=>E.run.filter(r=>r.s===s).length;
+  add('today',`<div class="card"><h2>相場の今</h2><div class="kp" style="margin-top:0">
+    ${tile('市場内部スコア',sc.toFixed(0),`${p.label}・5日で${N0(p.d5)}`,pc(sc))}${tile('200日線より上',R(L(I.a200)),L(I.a200)>=.5?'半数以上':'半数に届かず',L(I.a200)>=.5?'up':'dn')}${tile('騰落レシオ',L(I.toraku).toFixed(0),'25日・120超で過熱の目安',L(I.toraku)>=120?'dn':'')}
+    ${tile('新高値−新安値',(nh>0?'+':'')+nh,'全市場',cls(nh))}${tile('値上がり／値下がり',`${I.adv}<small style="font-size:12px">／${I.dec}</small>`,'流動性上位900',cls(I.adv-I.dec))}${tile('売買代金',L(I.part).toFixed(2)+'<small style="font-size:12px">倍</small>','5日平均÷200日平均',L(I.part)>=1?'up':'dn')}</div></div>
+  <div class="card"><h2>今日の読み取り <span class="rt">${md(D.session)} 引け</span></h2><dl class="hz">
+    <dt>中身</dt><dd>スコア${sc.toFixed(0)}（1か月で${N0(p.d21)}）。いちばん改善したのは「${parts[0].name}」${R(parts[0].ago21)}→${R(parts[0].now)}、鈍いのは「${parts.at(-1).name}」${R(parts.at(-1).ago21)}→${R(parts.at(-1).now)}。</dd>
+    <dt>規模</dt><dd>1か月は${esc(sz[0].name)}が${P(sz[0].r21)}で先頭、${esc(sz.at(-1).name)}が${P(sz.at(-1).r21)}で最後尾。</dd>
+    <dt>業種</dt><dd>5日で強い：${J(hs)}。弱い：${J([...hs].reverse())}。</dd>
+    <dt>テーマ</dt><dd>5日で強い：${J(ht)}。弱い：${J([...ht].reverse())}。</dd>
+    <dt>先導株</dt><dd>9か月RS上位30のうち、加速${runs('加速')}・巡航${runs('巡航')}・失速${runs('失速')}。1・3・9か月ともRS85以上は${E.cross.n}銘柄。</dd></dl></div>
+  <div class="card"><h2>値動きの大きい銘柄 <span class="rt">流動性上位900</span></h2>${SG('mv',[['d1','日'],['r5','週'],['r21','月']],'d1')}<div class="two" id="mv">${mvT('d1')}</div></div>`);
+  seg('mv',k=>$('#mv').innerHTML=mvT(k));
+  // 相場
+  const ds=dt(p.dates),di=dt(I.dates),C=(t,v,l,c,o,ex,body)=>`<div class="card"><h2>${t}${now(v,l,c)}</h2>${chart(...o)}${fold('読み方',ex)}${body||''}</div>`;
+  add('mkt',`<div class="hsec">① 市場の強さ</div>
+  <div class="card"><h2>市場内部スコア${now(sc.toFixed(0)+'<small> /100</small>',p.label,pc(sc))}</h2><div class="gauge"><i style="left:${sc}%"></i></div><div class="gscale"><span>0</span><span>30</span><span>55</span><span>100</span></div>
+    ${chart([{v:p.score,c:'#1d4e8f'}],{dates:ds,refs:[{y:70,l:'70'},{y:45,l:'45'},{y:30,l:'30',c:'#b3362c'}],lo:20,area:true,h:140})}
+    <details class="more"><summary>8つの内訳を見る ›</summary><div class="prow mut"><span>項目</span><span>1年の推移</span><span>今日</span><span>1か月差</span></div>${p.parts.map(x=>`<div class="prow"><b>${x.name}</b>${spark(x.hist)}<b>${R(x.now)}</b><span class="${cls(x.now-x.ago21)}">${N0((x.now-x.ago21)*100)}</span></div>`).join('')}</details>
+    ${fold('読み方','流動性上位900銘柄について、8つの条件を満たす割合を単純平均した点数。今の強さを表す計器で、売買の合図ではない。直近5年・売買代金上位300銘柄での試算（重なりのある日を数えた参考値、現在上場の銘柄のみ）では、30〜45点の日の20日後のTOPIX連動ETFは平均+2.7%、55〜70点の日は+0.8%で、点数が高いほど先が良いという関係はなかった。')}</div>
+  <div class="card"><h2>指数の成績</h2>${E.index.map(x=>`<div class="sub">${esc(x.name)}<small>${Y(x.close)}</small></div><div class="kp" style="margin-top:4px">${[['年初来','ytd'],['1週','r5'],['1か月','r21'],['3か月','r63'],['1年','r252']].map(([l,k])=>tile(l,P(x[k]),'',cls(x[k]))).join('')}${tile('52週の位置',R(x.pos52),'')}</div>`).join('')}</div>
+  <div class="card"><h2>規模別の強さ <span class="rt">等ウェイト</span></h2><table><tr><th>規模</th><th>1日</th><th>5日</th><th>1か月</th><th>3か月</th></tr>${E.size.map(x=>`<tr><td>${esc(x.name)}<span class="s">${x.n}銘柄</span></td>${['d1','r5','r21','r63'].map(k=>hc(x[k])).join('')}</tr>`).join('')}</table>${fold('読み方','東証の規模区分ごとの等ウェイト平均。大型だけが上がっているのか、小型まで広がっているのかを見る。')}</div>`,'afterbegin');
+  const anchor=[...mk.querySelectorAll('.hsec')].find(x=>x.textContent.startsWith('③'));
+  anchor.insertAdjacentHTML('beforebegin',
+   C('200日線より上の割合',R(L(I.a200)),'流動性上位900',L(I.a200)>=.5?'up':'dn',[[{v:I.a200,c:'#1d4e8f'}],{dates:di,refs:[{y:.5,l:'50%'}],area:true,lo:.2}],'長めの基調。50日線の割合より遅れて動く。')
+  +C('騰落の勢い（マクレラン）',N0(L(I.mcc)),L(I.mcc)>0?'値上がりが優勢':'値下がりが優勢',cls(L(I.mcc)),[[{v:I.mcc,c:'#1d4e8f'}],{dates:di,refs:[{y:0,l:'0'}],area:'z',base:0}],'値上がり銘柄と値下がり銘柄の差を、短い平均と長い平均で比べたもの。0より上なら広がりが加速している。')
+  +C('騰落レシオ（25日）',L(I.toraku).toFixed(0),'流動性上位900','',[[{v:I.toraku,c:'#1d4e8f'}],{dates:di,refs:[{y:120,l:'120',c:'#b3362c'},{y:100,l:'100'},{y:70,l:'70',c:'#17703f'}]}],'25日間の値上がり数÷値下がり数×100。120以上は過熱、70以下は売られすぎの目安とされる。一般に使われる目安で、このサイトでの検証はまだ。東証プライム全体の騰落レシオとは対象が違うため、数字は一致しない。')
+  +C('買い集め／売り抜け',L(I.accd).toFixed(2),L(I.accd)>=1?'上げた銘柄に資金':'下げた銘柄に資金',L(I.accd)>=1?'up':'dn',[[{v:I.accd,c:'#1d4e8f'}],{dates:di,refs:[{y:1,l:'1.0'}],area:'z',base:1}],'20日間の、上げた銘柄の売買代金÷下げた銘柄の売買代金。1より上なら上げに資金が乗っている。')
+  +C('売買代金の参加度',L(I.part).toFixed(2)+'倍',`今日 ${I.turnover}兆円`,L(I.part)>=1?'up':'dn',[[{v:I.part,c:'#1d4e8f'}],{dates:di,refs:[{y:1,l:'1.0'}],area:'z',base:1}],'流動性上位900の売買代金（5日平均）÷200日平均。1を下回る上昇は参加者が少ない。'));
+  // 業種・テーマ
+  const hcard=(id,t,rows,sub)=>`<div class="card"><h2>${t} <span class="rt">${sub}</span></h2>${SG(id,[['d1','日'],['r5','週'],['r21','月']],'r5')}<div class="heat" id="${id}">${heat(rows,'r5')}</div></div>`;
+  add('sec',`<div class="card"><h2>資金の地図 <span class="rt">33業種</span></h2>${SG('rrg',[['0','現在'],['1','先週'],['2','2週前'],['3','先月']],'0')}<div id="rrg">${rrg(0)}</div>${fold('読み方','右ほど市場平均より強く、上ほど勢いが増している。改善→主導→弱化→停滞と右回りに動きやすい。横軸＝業種の等ウェイト指数÷流動性上位900の平均を、その50日平均で割った値（100が市場並み）。縦軸＝その10日間の変化。5銘柄未満の業種は除く。次に上がる業種を当てるものではない。')}</div>${hcard('hsec','業種の温度マップ',E.heat_sec,'強い順')}`,'afterbegin');
+  seg('rrg',k=>$('#rrg').innerHTML=rrg(+k));seg('hsec',k=>$('#hsec').innerHTML=heat(E.heat_sec,k));
+  add('theme',hcard('hth','テーマの温度マップ',E.heat_theme,`${E.heat_theme.length}テーマ・強い順`),'afterbegin');seg('hth',k=>$('#hth').innerHTML=heat(E.heat_theme,k));
+  // 銘柄
+  const rsT=k=>`<table><tr><th>銘柄</th><th>RS</th><th>騰落</th></tr>${E.rs[k].map(r=>`<tr><td>${nm(r.t)}<span class="s">${sub(r.t)}</span></td><td>${r.rs}</td><td class="${cls(r.r)}">${P(r.r,0)}</td></tr>`).join('')}</table>`;
+  const RC={加速:'g',失速:'r'};
+  add('lead',`<div class="card"><h2>銘柄検索</h2><input class="q" id="q" type="search" placeholder="コード・銘柄名（例 7203、トヨタ）" aria-label="銘柄検索" autocomplete="off"><div id="qr"></div>${fold('対象','売買代金上位900銘柄。どの画面でも、下線つきの銘柄名を押すと同じカードが開く。')}</div>
+  <div class="card"><h2>期間別の強い銘柄 <span class="rt">上位15</span></h2>${SG('rs',[['21','1か月'],['63','3か月'],['126','6か月'],['189','9か月']],'63')}<div id="rsT">${rsT('63')}</div>${fold('読み方','流動性上位900の中での騰落率の順位（0〜100）。強さの順位であって、買いの合図ではない。')}</div>
+  <div class="card"><h2>3つの期間でそろって強い <span class="rt">${E.cross.n}銘柄</span></h2><table><tr><th>銘柄</th><th>1か月</th><th>3か月</th><th>9か月</th></tr>${E.cross.rows.map(r=>`<tr><td>${nm(r.t)}<span class="s">${sub(r.t)}</span></td><td>${r.r21}</td><td>${r.r63}</td><td>${r.r189}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">なし</td></tr>'}</table>${fold('読み方','1か月・3か月・9か月のRSがすべて85以上の銘柄。多い時ほど先導株の層が厚い。')}</div>
+  <div class="card"><h2>先導株の勢い <span class="rt">9か月RS上位${E.run.length}</span></h2><div>${['加速','巡航','中立','失速'].map(s=>`<span class="chip ${RC[s]||''}">${s} ${runs(s)}</span>`).join('')}</div><table><tr><th>銘柄</th><th>1か月RS（21日前→10日前→今日）</th></tr>${E.run.map(r=>`<tr><td>${nm(r.t)} <span class="chip ${RC[r.s]||''}" style="margin:0">${r.s}</span></td><td>${r.a} → ${r.b} → <b>${r.z}</b></td></tr>`).join('')}</table>${fold('読み方','9か月で最も強い30銘柄の、直近1か月RSの変化。巡航＝3時点とも80以上。加速＝今70以上で21日前から10以上上昇。失速＝今50未満、または21日前から20以上低下。')}</div>`,'afterbegin');
+  seg('rs',k=>$('#rsT').innerHTML=rsT(k));
+  $('#q').oninput=e=>{const q=e.target.value.normalize('NFKC').trim().toLowerCase();if(!q){$('#qr').innerHTML='';return}
+    loadS().then(S=>{const hit=Object.keys(S).filter(t=>t.toLowerCase().startsWith(q)||((D.names[t]||{}).name||'').toLowerCase().includes(q)).slice(0,12);
+      $('#qr').innerHTML=hit.length?`<table>${hit.map(t=>`<tr><td>${nm(t)}<span class="s">${sub(t)}</span></td><td class="${cls(S[t].r[0])}">${P(S[t].r[0])}</td></tr>`).join('')}</table>`:'<div class="empty">売買代金上位900の中に該当なし</div>'}).catch(()=>$('#qr').innerHTML='<div class="empty">銘柄データを読み込めませんでした</div>')};
+}
+let SP;const loadS=()=>SP||(SP=fetch('stocks.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{SP=null;throw e}));
+const dlg=$('#dlg');dlg.onclick=e=>{if(e.target===dlg||e.target.closest('.cl'))dlg.close()};
+document.addEventListener('click',e=>{const b=e.target.closest('.tk');if(!b)return;const t=b.dataset.k,n=(D.names[t]||{}).name||'';
+  const head=`<button class="cl">閉じる</button><h3>${esc(t.replace('.T',''))} ${esc(n)}</h3><div class="mut" style="font-size:12px">${sub(t)}</div>`;
+  loadS().then(S=>{const x=S[t];$('#dlgb').innerHTML=head+(x?`<div class="hero" style="margin-top:12px"><div class="big" style="font-size:30px">${Y(x.c)}<small>円</small></div><div class="lab ${cls(x.r[0])}">${P(x.r[0])}</div></div>
+    <div class="sub">1年の形<small>週ごと・高値と安値の間の位置</small></div>${chart([{v:x.w,c:'#1d4e8f'}],{area:true,h:110})}
+    <div class="kp">${['1週','1か月','3か月','6か月','9か月'].map((l,i)=>tile(l,P(x.r[i+1]),'',cls(x.r[i+1]))).join('')}${tile('売買代金',x.dv+'<small style="font-size:12px">億円</small>','50日平均')}</div>
+    <table style="margin-top:8px"><tr><td>50日線／200日線から</td><td><span class="${cls(x.m[0])}">${P(x.m[0])}</span>／<span class="${cls(x.m[1])}">${P(x.m[1])}</span></td></tr><tr><td>52週高値／安値から</td><td>${P(x.h[0])}／${P(x.h[1])}</td></tr><tr><td>RS（1・3・9か月）</td><td>${x.p.map(v=>v??'—').join('・')}</td></tr><tr><td>トレンドテンプレート</td><td>${x.tt}／8</td></tr></table>
+    <div>${x.th.map(h=>`<span class="chip">${esc(h)}</span>`).join('')}</div>`:'<div class="empty">売買代金上位900の対象外のため、詳細はありません。</div>');dlg.showModal()}).catch(()=>{$('#dlgb').innerHTML=head+'<div class="empty">銘柄データを読み込めませんでした。</div>';dlg.showModal()})});
 fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
   D=d;$('#asof').textContent='分析基準日 '+d.session+' 引け';
-  for(const [f,id] of [[renderMkt,'mkt'],[renderSec,'sec'],[renderTheme,'theme'],[renderNarr,'narr'],[renderLead,'lead'],[renderSwing,'swing']]){
+  for(const [f,id] of [[renderMkt,'mkt'],[renderSec,'sec'],[renderTheme,'theme'],[renderNarr,'narr'],[renderLead,'lead'],[renderSwing,'swing'],[renderExt,'today']]){
     try{f()}catch(e){$('#'+id).innerHTML=`<div class="card"><div class="empty">表示に失敗しました：${esc(e.message)}</div></div>`}}
   let t=location.hash.slice(1);
   try{t=t||localStorage.getItem('jpTab')}catch(e){}
