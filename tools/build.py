@@ -208,6 +208,14 @@ def main():
     bad = (ratio > 2.5) | (ratio < 0.4)
     print("bad prints dropped:", int(bad.sum().sum()))
     P = {k: v.mask(bad) for k, v in P.items()}
+    # A mis-adjusted history (e.g. 4722 at 4e23, then negative) never comes back, so the median test misses it.
+    # TSE daily limits make a one-day 2.5x move impossible: drop everything before the last such break.
+    px = P["close"].where(P["close"] > 0).ffill()
+    step = px / px.shift(1)
+    broken = (step > 2.5) | (step < 0.4) | (P["close"] <= 0)
+    before = broken[::-1].cummax()[::-1].shift(-1, fill_value=False) | (P["close"] <= 0)
+    print("mis-adjusted histories cut:", list(broken.columns[broken.any()]), int((before & P["close"].notna()).sum().sum()))
+    P = {k: v.mask(before) for k, v in P.items()}
     # the session is the latest date that most stocks traded (guards against a stray partial bar)
     counts = P["close"][[t for t in P["close"].columns if t in uni.index]].notna().sum(axis=1)
     session = counts[counts >= 0.6 * counts.max()].index.max()
@@ -223,6 +231,8 @@ def main():
         if sym not in c.columns:
             continue
         s = c[sym].dropna()
+        # Yahoo sometimes lacks a session for an index/ETF: hold the previous close so "5 sessions" stays 5 sessions
+        s = c[sym].loc[s.index[0]:s.index[-1]].ffill()
         ma50, ma200 = s.rolling(50).mean(), s.rolling(200).mean()
         hi = h[sym].dropna().rolling(252, min_periods=200).max()
         refs.append({"sym": sym, "name": name, "close": fnum(s.iloc[-1], 2), "date": str(s.index[-1].date()),
@@ -524,12 +534,58 @@ def main():
                             rs.fillna(0), ma50, ma200, dv50, uni, info, near_all, cs / cs.shift(126) - 1)
     out["theme"] = {k: v for k, v in T.items() if k != "names_extra"}
 
+    # ---------------- internals, rotation map, heatmaps, multi-window RS, ticker lookup (display only)
+    import market_ext
+    from themes import theme_membership
+    ext, lookup = market_ext.compute(cs, hs, ls, vs, uni, {k: c[k] for k in REFS if k in c.columns},
+                                     theme_membership(stocks, info), rs, tt_n)
+    out["ext"] = ext
+
+    # ---------------- blue map / stages / margin / rates / track record. A part without its source keeps the last build's data.
+    import margin
+    import trend_stage
+    prev = json.loads((ROOT / "data.json").read_text(encoding="utf-8")) if (ROOT / "data.json").exists() else {}
+
+    def part(name, fn):
+        try:
+            out[name] = fn()
+        except Exception as exc:  # noqa: BLE001
+            print("kept previous:", name, repr(exc)[:160])
+            out[name] = prev.get(name)
+
+    live = [t for t in ext["names_used"]]
+    color, stage, each = trend_stage.compute(cs, hs, ls, live, uni, theme_membership(stocks, info), c[REGIME_SYM], psar_flags)
+    out["color"], out["stage"] = color, stage
+    for t, x in each.items():
+        lookup[t]["cs"] = x
+    J = CACHE / "jpx"
+    part("margin", lambda: margin.market(J, c["^N225"].ffill() if not (CACHE / "idxmax.parquet").exists() else
+                                         c["^N225"].combine_first(pd.read_parquet(CACHE / "idxmax.parquet")["^N225"]).ffill()))
+
+    def per_stock():
+        res, mk = margin.stocks(J, CACHE / "margin", cs, vs, live, uni)
+        for t, x in mk.items():
+            lookup[t]["mg"] = x
+        if res is None:
+            old = ROOT / "stocks.json"
+            for t, x in (json.loads(old.read_text(encoding="utf-8")) if old.exists() else {}).items():
+                if t in lookup and x.get("mg"):
+                    lookup[t]["mg"] = x["mg"]
+            raise FileNotFoundError("a daily margin file from about four weeks ago")
+        return res
+
+    part("margin_stock", per_stock)
+    part("macro", lambda: market_ext.macro({"^N225": c["^N225"]}, c.index, margin.yields(J)))
+    part("track", lambda: market_ext.track(json.loads((CACHE / "track.json").read_text())))
+    out["panic_check"] = market_ext.panic_check(out["pulse"]["hist"], c[REGIME_SYM])
+
     # ---------------- names
     shown = {r["t"] for k in ("core", "late", "watch") for r in out["swing"][k]}
     shown |= set(T["names_extra"])
     shown |= {r["t"] for r in out["rs_leaders"]} | {c["t"] for sct in sectors for c in sct["cands"]}
     shown |= {t for sct in sectors for t in sct["lead"]}
     shown |= {r["t"] for k in ("bnf", "quiet") for r in out["pulse"][k]}
+    shown |= set(ext.pop("names_used"))
     import unicodedata
     out["names"] = {t: {"name": unicodedata.normalize("NFKC", str(uni.at[t, "name"])), "s33": uni.at[t, "s33"], "m": uni.at[t, "market"]} for t in shown}
     out["params"] = {"min_price": MIN_PRICE, "min_dv": MIN_DV, "sect_min_dv": SECT_MIN_DV}
@@ -559,6 +615,14 @@ def main():
         return x
 
     (site / "data.json").write_text(json.dumps(clean(out), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    show = {r["t"] for k in ext["rs"] for r in ext["rs"][k]} | {r["t"] for r in ext["cross"]["rows"] + ext["run"]}
+    show |= {x[0] for k in ext["movers"] for d in ("up", "dn") for x in ext["movers"][k][d]} | {r["t"] for r in out["rs_leaders"][:20]}
+    show |= {r["t"] for k in ("bnf", "quiet") for r in out["pulse"][k]} | {r["t"] for r in out["theme"]["cands"]} | set(color["in"]) | set(color["out"])
+    show |= {r["t"] for k in ("heavy", "light", "pile", "short") for r in (out["margin_stock"] or {}).get(k, [])}
+    show |= set((cs * vs)[live].iloc[-50:].mean().nlargest(100).index)
+    cd = market_ext.candles(P, [s for s in ("^N225", "1306.T", "2516.T") if s in c.columns] + sorted(show))
+    (site / "charts.json").write_text(json.dumps(clean(cd), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (site / "stocks.json").write_text(json.dumps(clean(lookup), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("session", out["session"], "regime", regime_on, "core", len(core), "late", len(late), "watch", len(watch),
           "liquid", out["swing"]["universe"], "sectors", len(sectors), "tt", out["breadth"]["all"]["tt"])
 
