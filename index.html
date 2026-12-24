@@ -98,7 +98,7 @@ dialog .in{padding:18px}dialog h3{margin:0;font-size:18px;line-height:1.35}dialo
 .bar{display:flex;height:16px;border-radius:5px;overflow:hidden;background:#e6e3da}.bar i{display:block;height:100%}
 .brow{display:grid;grid-template-columns:minmax(0,1fr) 1.15fr 3.2em;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #e9e6de;font-size:12.5px;font-variant-numeric:tabular-nums}.brow>:last-child{text-align:right;font-weight:800}.brow b small{display:block;color:var(--sub);font-weight:500;font-size:11px}
 .stg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stg>div{border-radius:11px;padding:10px 12px}.stg b{font-size:22px;font-variant-numeric:tabular-nums}.stg small{display:block;font-size:11.5px;line-height:1.5}
-.ph{outline:none}.ph:focus-visible circle{stroke:#1c1b19;stroke-width:2.5}.tks{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tks .tk{background:#fff;border:1px solid var(--line2);border-radius:8px;padding:6px 9px;font-size:12px;font-weight:700;text-decoration:none;max-width:100%}
+.ph,.du{outline:none}.du:focus-visible .hit{stroke:#1c1b19}.ph:focus-visible circle{stroke:#1c1b19;stroke-width:2.5}.tks{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tks .tk{background:#fff;border:1px solid var(--line2);border-radius:8px;padding:6px 9px;font-size:12px;font-weight:700;text-decoration:none;max-width:100%}
 </style>
 </head>
 <body>
@@ -512,6 +512,15 @@ function stack(h,keys,col,H=130){const W=340,R0=34,n=h[keys[0]].length,w=(W-R0)/
   keys.forEach(k=>{const a=y.slice(),b=y=y.map((q,i)=>q+(h[k][i]||0));g+=`<polygon fill="${col[k.slice(1)]}" points="${b.map((q,i)=>`${(i*w).toFixed(1)},${(H*(1-q)).toFixed(1)}`).join(' ')} ${a.map((q,i)=>`${(i*w).toFixed(1)},${(H*(1-q)).toFixed(1)}`).reverse().join(' ')}"/>`});
   [0,.5,1].forEach(q=>g+=`<text x="${W-R0+4}" y="${H*(1-q)+(q===1?9:q?3:0)}" font-size="10" fill="#6b685e">${q*100}%</text>`);return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`}
 const axis=a=>`<div class="ax" style="padding-right:10%"><span>${md2(a[0])}</span><span>${md2(a.at(-1))}</span></div>`,md2=x=>x.slice(2).replaceAll('-','/');
+// 期日の週ごとの棒：下に日付（毎週）と月、左に割合、8週以内を枠で示す
+function dueChart(m){const W=360,L=26,T=20,PH=132,H=T+PH+40,n=m.due.length,w=(W-L)/n,mx=Math.max(...m.due.map(d=>d.share)),st=mx>.12?.05:mx>.06?.03:.02,top=Math.ceil(mx/st)*st,Y=v=>T+PH*(1-v/top),X=i=>L+i*w,mo=[];
+  m.due.forEach((d,i)=>{const k=d.week.slice(0,7);if(!mo.length||mo.at(-1).k!==k)mo.push({k,a:i,b:i});else mo.at(-1).b=i});let g='';
+  mo.forEach((q,i)=>{const x=X(q.a),wd=X(q.b+1)-x,mm=+q.k.slice(5);if(i%2===0)g+=`<rect x="${x}" y="${T}" width="${wd}" height="${PH+38}" fill="#ece9e1"/>`;g+=`<text x="${x+wd/2}" y="${H-7}" text-anchor="middle" font-size="11" font-weight="800" fill="#46443d">${mm}月</text>`});
+  for(let v=0;v<=top+1e-9;v+=st)g+=`<line x1="${L}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v?'#d8d4c9':'#8d897d'}" stroke-width=".8"/><text x="${L-4}" y="${Y(v)+3.3}" text-anchor="end" font-size="9.5" fill="#6b685e">${Math.round(v*100)}%</text>`;
+  g+=`<path d="M${X(0)+.5} ${T-5}V${T-10}H${X(8)-.5}V${T-5}" fill="none" stroke="#46443d"/><text x="${X(4)}" y="${T-13+1}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#46443d" style="paint-order:stroke;stroke:#f7f6f2;stroke-width:3px">8週以内</text>`;
+  const big=new Set([...m.due.keys()].sort((a,b)=>m.due[b].share-m.due[a].share).slice(0,5));
+  m.due.forEach((d,i)=>{const h=Y(0)-Y(d.share),x=X(i);g+=`<g class="du" data-i="${i}" role="button" tabindex="0" aria-label="${md(d.week)}ごろ ${R(d.share,1)}" style="cursor:pointer"><rect class="hit" x="${x}" y="${T}" width="${w}" height="${PH+24}" fill="transparent"/>${h>.4?`<rect x="${x+1.3}" y="${Y(d.share)}" width="${w-2.6}" height="${h}" rx="1.6" fill="${d.pl<0?'#b8503f':'#2f8a55'}" opacity="${(.5+Math.min(Math.abs(d.pl)/.12,1)*.5).toFixed(2)}"/>`:''}${big.has(i)?`<text x="${x+w/2}" y="${Y(d.share)-3.5}" text-anchor="middle" font-size="9" font-weight="800" fill="#1c1b19">${Math.round(d.share*100)}</text>`:''}<text x="${x+w/2}" y="${T+PH+13}" text-anchor="middle" font-size="8.8" fill="#46443d">${+d.week.slice(8)}</text></g>`});
+  return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`}
 function renderMgn(){const m=D.margin,k=D.margin_stock;if(!m){$('#mgn').innerHTML='<div class="card"><div class="empty">信用残のデータはまだありません。</div></div>';return}
   const st=m.study,hv=['かなり軽い','軽め','ふつう','やや重い','重い'][m.near_q],mx=Math.max(...m.due.map(d=>d.share)),nx=m.due.filter(d=>d.week>D.session),top=[...nx.slice(0,13)].sort((a,b)=>b.share-a.share)[0],dh=dt(m.hist.dates),A=(v,d=1)=>`<span class="${cls(v)}">${P(v,d)}</span>`;
   const row=(r,c)=>`<tr><td>${nm(r.t)}<span class="s">買い残${Y(r.val)}億円・${r.days}日分</span></td>${c}</tr>`;
@@ -520,9 +529,9 @@ function renderMgn(){const m=D.margin,k=D.margin_stock;if(!m){$('#mgn').innerHTM
   <div class="card"><h2>期日の重さ <span class="pill ${m.near_q>=3?'dn':m.near_q<=1?'up':''}">${hv}</span></h2>
     <div class="hero"><div class="big">${(m.near*100).toFixed(0)}<small>%</small></div><div class="lab">制度信用の買い残のうち、<br>8週以内に期日が来る分（推定）</div></div>
     <div class="gauge" style="background:linear-gradient(90deg,#2f8a55,#c9b45a 50%,#c0483b)"><i style="left:${m.near_pct*100}%"></i></div><div class="gscale"><span>軽い</span><span>過去24年での位置：下から${R(m.near_pct)}</span><span>重い</span></div>
-    <div class="inset">4週前は${R(m.near4)}。この先3か月で最も大きいのは<b>${md(top.week)}ごろに期日の玉（${R(top.share)}）</b>。${md(top.from)}ごろの買いで、日経平均はそこから<b>${P(top.pl)}</b>。</div>
-    <div class="sub">期日が来る週ごとの量<small>色＝買った時からの日経平均の損益</small></div>
-    <svg viewBox="0 0 340 128" role="img" aria-label="期日が来る週ごとの制度信用買い残の推定">${m.due.map((d,i)=>{const h=d.share/mx*96,w=340/m.due.length;return `<rect x="${(i*w+1).toFixed(1)}" y="${(102-h).toFixed(1)}" width="${(w-2).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${d.pl<0?'#b8503f':'#2f8a55'}" opacity="${(.45+Math.min(Math.abs(d.pl)/.12,1)*.5).toFixed(2)}"/>${(i?d.week.slice(5,7)!==m.due[i-1].week.slice(5,7):m.due[2].week.slice(5,7)===d.week.slice(5,7))?`<text x="${(i*w).toFixed(1)}" y="118" font-size="10" fill="#6b685e">${+d.week.slice(5,7)}月</text>`:''}`}).join('')}</svg>${legend([['#b8503f','含み損の玉'],['#2f8a55','含み益の玉']])}
+    <div class="inset">4週前の${R(m.near4)}から${m.near<m.near4?"軽く":m.near>m.near4?"重く":"変わらず"}${m.near===m.near4?"":"なった"}。この先3か月でいちばん大きい山は<b>${md(top.week)}ごろ（${R(top.share)}）</b>。</div>
+    <div class="sub">期日が来る週ごとの量<small>棒を押すと内訳</small></div>
+    <div id="due">${dueChart(m)}</div><div class="inset" id="dueT" aria-live="polite"></div>${legend([['#b8503f','含み損の玉'],['#2f8a55','含み益の玉']])}
     <div class="sub">重さとその後4週間<small>日経平均・${st.period}</small></div><table><tr><th>期日の重さ</th><th>平均</th><th>上昇した割合</th></tr>${st.q4.map((q,i)=>`<tr${i===m.near_q?' style="background:#e6ecf6"':''}><td>${['軽い（下位2割）','やや軽い','ふつう','やや重い','重い（上位2割）'][i]}${i===m.near_q?'　← 今':''}</td><td>${A(q)}</td><td>${R(st.win4[i])}</td></tr>`).join('')}</table>
     ${fold('読み方と限界',`制度信用で買った株は6か月以内に決済が必要なので、期日が近い玉が多いほど戻り売りが出やすいと考えられる。ただしJPXが出すのは残高だけで、いつ買われたかは公表されない。ここでは「週の純増＝新しい玉、減少＝全世代から均等に決済、26週残った分は期日で入れ替わり」と仮定して推定した。週ごとに上下に振れやすい。実際の回転はもっと速いので、古い玉は多めに出る。過去の検証では、軽い時のほうがその後の平均は良かったが、相関は${st.corr}と弱く（前半${st.corr_half[0]}・後半${st.corr_half[1]}）、重なりのある週を数えた参考値。単独の売買の合図にはならない。`)}</div>
   <div class="card"><h2>信用買い残の推移${now(m.buy.toFixed(2)+'<small> 兆円</small>',`5年間の下から${R(m.pct5y)}`)}</h2>
@@ -537,6 +546,9 @@ function renderMgn(){const m=D.margin,k=D.margin_stock;if(!m){$('#mgn').innerHTM
   ${list('重くなった銘柄',k.pile.length,'買い残が<b>15%以上増え</b>、株価は<b>下がった</b>銘柄。下げの途中で買いが入り、含み損の玉がたまっている形。',k.pile,['買い残','株価'],r=>`<td>${P(r.chg,0)}</td><td>${A(r.px,0)}</td>`)}
   ${list('売り残のほうが多い銘柄',k.short.length,'信用倍率が1倍未満。買い戻しの余地がある一方、12月末や3月末は<b>株主優待目的のつなぎ売り</b>で膨らむことが多い。',k.short,['信用倍率','買い残の変化'],r=>`<td>${r.ratio.toFixed(2)}倍</td><td>${P(r.chg,0)}</td>`)}
   <div class="card"><h2>業種ごとの買い残 <span class="rt">減った順</span></h2><table><tr><th>業種</th><th>変化</th><th>買い残(億)</th><th>日数</th></tr>${k.sector.map(r=>`<tr><td>${esc(r.name)}</td><td>${P(r.chg)}</td><td>${Y(r.val)}</td><td>${r.days}</td></tr>`).join('')}</table>${fold('読み方','変化は株数ベース（株価の上げ下げを除いた増減）。日数＝買い残が1日の売買代金の何日分か。銘柄ごとの重さは日次データが11月16日分からしか無いため、その後の成績との関係はまだ検証できていない。')}</div>`:''}`;
+  const pickD=i=>{const d=m.due[i];document.querySelectorAll('#due .hit').forEach((e,j)=>e.setAttribute('fill',j===i?'rgba(55,116,211,.2)':'transparent'));
+    $('#dueT').innerHTML=`<b>${md(d.week)}ごろに期日</b>：制度信用の買い残の<b>${R(d.share,1)}</b>（約${Y(Math.round(m.std*1e4*d.share/10)*10)}億円）。${md(d.from)}ごろまでの1週間に増えた分の残りで、日経平均はそこから<b class="${cls(d.pl)}">${P(d.pl)}</b>。`};
+  document.querySelectorAll('#due .du').forEach(e=>{const f=()=>pickD(+e.dataset.i);e.onclick=f;e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();f()}}});pickD(m.due.indexOf(top));
 }
 function renderBlue(){const c=D.color,g=D.stage;if(!c||!g)return;const N=c.n,sh=k=>c.count[k]/N,d=c.count[1]-c.ago5[1];
   const T={th:c.theme,sec:c.sector},rows=k=>T[k].map(x=>`<div class="brow"><b>${esc(x.name)}<small>${x.blue}／${x.n}銘柄・1か月前${R(x.ago)}</small></b><div class="bar"><i style="width:${x.share*100}%;background:${CC[1]}"></i><i style="width:${(1-x.share-x.red)*100}%;background:#b9d3bf"></i><i style="width:${x.red*100}%;background:#e4b6af"></i></div><span>${R(x.share)}</span></div>`),two=k=>{const r=rows(k);return r.slice(0,12).join('')+(r.length>12?`<details class="more"><summary>残り${r.length-12} ›</summary>${r.slice(12).join('')}</details>`:'')};
