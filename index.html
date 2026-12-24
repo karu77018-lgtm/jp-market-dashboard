@@ -98,7 +98,7 @@ dialog .in{padding:18px}dialog h3{margin:0;font-size:18px;line-height:1.35}dialo
 .bar{display:flex;height:16px;border-radius:5px;overflow:hidden;background:#e6e3da}.bar i{display:block;height:100%}
 .brow{display:grid;grid-template-columns:minmax(0,1fr) 1.15fr 3.2em;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #e9e6de;font-size:12.5px;font-variant-numeric:tabular-nums}.brow>:last-child{text-align:right;font-weight:800}.brow b small{display:block;color:var(--sub);font-weight:500;font-size:11px}
 .stg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stg>div{border-radius:11px;padding:10px 12px}.stg b{font-size:22px;font-variant-numeric:tabular-nums}.stg small{display:block;font-size:11.5px;line-height:1.5}
-.tks{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tks .tk{background:#fff;border:1px solid var(--line2);border-radius:8px;padding:6px 9px;font-size:12px;font-weight:700;text-decoration:none;max-width:100%}
+.ph{outline:none}.ph:focus-visible circle{stroke:#1c1b19;stroke-width:2.5}.tks{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tks .tk{background:#fff;border:1px solid var(--line2);border-radius:8px;padding:6px 9px;font-size:12px;font-weight:700;text-decoration:none;max-width:100%}
 </style>
 </head>
 <body>
@@ -488,6 +488,16 @@ function renderExt(){
 // ---- ローソク足・信用残・青の地図・ステージ・金利・成績
 const CC={1:'#2f62cf',4:'#2f9a5a',2:'#d9a514',3:'#c24a3f'},CN={1:'青',4:'緑',2:'黄',3:'赤'};
 const GC={1:'#6b88a8',2:'#2f8a55',3:'#c9a13a',4:'#b8503f'},GB={1:'#e3e8ee',2:'#dcecdf',3:'#f5ebcd',4:'#f3ddd7'},GN={1:'底固め',2:'上昇',3:'天井圏',4:'下落'};
+const GT={1:"#3f5f82",2:"#17663a",3:"#7d5c08",4:"#9a3527"};
+// ステージの一周図：価格の模式線の上に、各段階の銘柄数を丸の大きさで置く
+const CUT={1:[2,5],2:[7,20],3:[2,5],4:[5,14]},PHN=['初期','中期','後期'];
+function cycle(g,o={}){const W=360,H=o.h||230,ss=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},T=26,B=30,pr=u=>(u<2.5?ss(u-.95):1-ss(u-3))+.05*(1-Math.abs((u*3%1)-.5)*4),mv=u=>u<2.6?ss((u-1.15)/1.05)*.97:.97*(1-ss((u-3.12)/1.05));
+  const X=u=>u/4*W,Y=v=>H-B-34-v*(H-B-34-T-44),all=[1,2,3,4].flatMap(k=>g.phase[k]),mx=Math.max(...all),line=f=>{let d='';for(let i=0;i<=160;i++)d+=(i?'L':'M')+X(i/40).toFixed(1)+' '+Y(f(Math.min(i/40,3.999))).toFixed(1);return d};let q='';
+  [1,2,3,4].forEach((k,i)=>q+=`<rect x="${i*W/4}" width="${W/4}" height="${H}" fill="${GB[k]}"/><text x="${i*W/4+W/8}" y="17" text-anchor="middle" font-size="12.5" font-weight="800" fill="${GT[k]}">${GN[k]}</text>`);
+  q+=`<path d="${line(mv)}" fill="none" stroke="#c98a1c" stroke-width="2.4"/><path d="${line(pr)}" fill="none" stroke="#1c1b19" stroke-width="1.7" stroke-linejoin="round"/>`;
+  [1,2,3,4].forEach((k,i)=>[0,1,2].forEach(j=>{const n=g.phase[k][j],u=i+(j+.5)/3,x=X(u),y=Y(pr(u)),R1=5+Math.sqrt(n/mx)*9.6;
+    q+=`<g ${o.tap?`class="ph" data-s="${k}" data-p="${j}" role="button" tabindex="0" aria-label="${GN[k]}の${PHN[j]} ${n}銘柄" style="cursor:pointer"`:''}><rect x="${X(i+j/3)}" y="24" width="${W/12}" height="${H-24}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${R1.toFixed(1)}" fill="${GC[k]}" stroke="#fff" stroke-width="1.6"/><text x="${x}" y="${(y-R1-4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="${GT[k]}">${n}</text><text x="${x}" y="${H-9}" text-anchor="middle" font-size="9.5" fill="#5a5850">${PHN[j]}</text></g>`}));
+  return `<svg viewBox="0 0 ${W} ${H}" style="border-radius:11px" ${o.tap?'':'role="img" aria-label="ステージごとの銘柄数"'}>${q}</svg>`}
 const tks=a=>a.length?`<div class="tks">${a.map(nm).join('')}</div>`:'<div class="empty">なし</div>';
 function candle(k,CH){const x=CH.s[k];if(!x)return '';const W=360,H=210,R0=46,T=8,VH=34,ph=H-VH-18,n=x.c.length,bw=(W-R0)/n,Y=q=>T+(ph-T)*(1-q/999);let g='';
   [0,.5,1].forEach(q=>{const y=Y(q*999);g+=`<line x1="0" x2="${W-R0}" y1="${y}" y2="${y}" stroke="#e2dfd6"/><text x="${W-R0+5}" y="${y+3.5}" font-size="10" fill="#6b685e">${Y0(x.a+(x.b-x.a)*q)}</text>`});
@@ -542,12 +552,16 @@ function renderBlue(){const c=D.color,g=D.stage;if(!c||!g)return;const N=c.n,sh=
   <div class="card"><h2>青が集まっている所</h2>${SG('bl',[['th','テーマ'],['sec','業種']],'th')}<div id="blT">${two('th')}</div>${legend([[CC[1],'青'],['#b9d3bf','緑・黄'],['#e4b6af','赤']])}</div>
   <div class="card"><h2>青の全銘柄 <span class="rt">業種別</span></h2>${seen.slice(0,4).map(([k,v])=>`<div class="sub">${esc(k)}<small>${v.length}銘柄</small></div>${tks(v.map(x=>x.t))}`).join('')}<details class="more"><summary>ほかの業種（${seen.slice(4).reduce((a,x)=>a+x[1].length,0)}銘柄） ›</summary>${seen.slice(4).map(([k,v])=>`<div class="sub">${esc(k)}<small>${v.length}銘柄</small></div>${tks(v.map(x=>x.t))}`).join('')}</details></div>
   <div class="hsec">② ステージ分析</div><div class="hnote">30週線と傾きで4段階に分類${g.partial?'・今週は途中の値':''}</div>
-  <div class="card"><h2>4つのステージ <span class="rt">${g.n}銘柄</span></h2><div class="stg">${[1,2,3,4].map(k=>{const q=g.count[k]-g.prev[k];return `<div style="background:${GB[k]}"><span style="font-weight:800;color:${GC[k]}">${GN[k]}</span><br><b>${g.count[k]}</b> <span class="mut">${R(g.count[k]/g.n)}・前週${q>0?'+':q<0?'−':'±'}${Math.abs(q)}</span><small>${pt.map((l,i)=>`${l}${g.phase[k][i]}`).join('・')}</small></div>`}).join('')}</div>
+  <div class="card"><h2>4つのステージ <span class="rt">${g.n}銘柄</span></h2><div id="cyc">${cycle(g,{tap:1})}</div><div class="lg" style="margin-bottom:8px"><span><i style="background:#1c1b19"></i>株価の形（模式図）</span><span><i style="background:#c98a1c"></i>30週線</span><span>丸の数字＝銘柄数。押すと銘柄が出る</span></div><div id="phL"></div><div class="stg">${[1,2,3,4].map(k=>{const q=g.count[k]-g.prev[k];return `<div style="background:${GB[k]}"><span style="font-weight:800;color:${GC[k]}">${GN[k]}</span><br><b>${g.count[k]}</b> <span class="mut">${R(g.count[k]/g.n)}・前週${q>0?'+':q<0?'−':'±'}${Math.abs(q)}</span><small>${pt.map((l,i)=>`${l}${g.phase[k][i]}`).join('・')}</small></div>`}).join('')}</div>
     <div class="sub">内訳の推移<small>約1年・週ごと</small></div>${stack(g.hist,['s2','s1','s3','s4'],GC)}${axis(g.hist.weeks)}${legend([2,1,3,4].map(k=>[GC[k],GN[k]]))}
     ${fold('判定のしかたと検証','上昇＝週の終値が30週線より上で、線が上向き。下落＝線より下で、線が下向き。どちらでもないときは、直前が上昇なら天井圏、直前が下落なら底固め。傾きは4週前との比較で、±0.5%以内は横ばい。日本株での検証（13週後に全体の平均を上回った幅）：上昇は2017〜2021年+0.1%・2022〜2026年+0.5%、天井圏は−0.1%・−1.0%。差は小さく、ステージだけで売買を決める根拠にはならない。')}</div>
   <div class="card"><h2>今週ステージが変わった <span class="rt">${mv.reduce((a,x)=>a+x[1].length,0)}銘柄</span></h2>${mv.map(([k,v])=>`<div class="sub"><span style="color:${GC[k[0]]}">${GN[k[0]]}</span> → <span style="color:${GC[k[1]]}">${GN[k[1]]}</span><small>${v.length}銘柄</small></div>${tks(v.slice(0,10))}${v.length>10?`<details class="more"><summary>残り${v.length-10} ›</summary>${tks(v.slice(10))}</details>`:''}`).join('')||'<div class="empty">変化なし</div>'}</div>
   <div class="card"><h2>業種ごとの段階 <span class="rt">上昇の割合順</span></h2>${g.sector.map(x=>`<div class="brow"><b>${esc(x.name)}</b><div class="bar">${[2,1,3,4].map(k=>`<i style="width:${x['s'+k]/x.n*100}%;background:${GC[k]}"></i>`).join('')}</div><span>${R(x.s2/x.n)}</span></div>`).join('')}</div>`;
   seg('bl',k=>$('#blT').innerHTML=two(k));
+  const pick=(st,ph)=>loadS().then(S=>{const a=Object.keys(S).filter(t=>{const x=S[t].cs;if(!x||x[2]!==st)return false;const w=x[3],q=w<=CUT[st][0]?0:w<=CUT[st][1]?1:2;return q===ph}).sort((p,q)=>S[q].dv-S[p].dv),nw=a.filter(t=>S[t].cs[3]===1).length;
+    document.querySelectorAll('#cyc .ph rect').forEach(e=>e.setAttribute('fill','transparent'));document.querySelector(`#cyc .ph[data-s="${st}"][data-p="${ph}"] rect`).setAttribute('fill','rgba(255,255,255,.55)');
+    $('#phL').innerHTML=`<div class="sub"><span style="color:${GT[st]}">${GN[st]}・${PHN[ph]}</span><small>${a.length}銘柄${nw?`（今週から${nw}）`:''}・売買代金が大きい順</small></div>${tks(a.slice(0,12))}${a.length>12?`<details class="more" style="margin-bottom:10px"><summary>残り${a.length-12} ›</summary>${tks(a.slice(12))}</details>`:''}`}).catch(()=>$('#phL').innerHTML='<div class="empty">銘柄データを読み込めませんでした</div>');
+  document.querySelectorAll('#cyc .ph').forEach(e=>{const f=()=>pick(+e.dataset.s,+e.dataset.p);e.onclick=f;e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();f()}}});pick(2,0);
 }
 function renderMacro(){const m=D.macro;if(!m)return;const pt=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2),rv=m.rv,v=rv.v.at(-1),sp=m.spread.at(-1),mk=$('#mkt'),a=[...mk.querySelectorAll('.hsec')].find(x=>x.textContent.startsWith('④'));
   a.textContent='⑤ 補助';a.insertAdjacentHTML('beforebegin',`<div class="hsec">④ 値動きの荒さと金利</div>
